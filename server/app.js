@@ -22,7 +22,7 @@ mongoose.connect('mongodb://127.0.0.1:27017/balatro')
     console.log('MongoDB conectado');
     app.listen(PORT, () => {
       console.log(`Servidor en http://localhost:${PORT}`);
-      console.log(`Abre: http://localhost:${PORT}/src/pages/menu.html`);
+      console.log(`Abre: http://localhost:${PORT}/index.html`);
     });
   })
   .catch((err) => {

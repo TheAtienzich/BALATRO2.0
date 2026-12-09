@@ -1,17 +1,19 @@
-// Inicio de sesión: valida las credenciales contra la API y entra al menú.
-// El destino es el "action" del formulario (src/pages/menu.html), así que la
-// navegación sigue funcionando aunque la API no esté disponible (modo local).
+// Inicio de sesión: valida las credenciales contra la API.
+// Sin conexión con el servidor, no deja entrar.
 
-const form = document.querySelector('#login-form');
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.querySelector('#login-form');
+  if (!form) return;
 
-if (form) {
+  const aviso = document.getElementById('server-status');
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const email = form.email.value.trim();
-    const password = form.password.value;
+    const email = form.elements.email.value.trim();
+    const password = form.elements.password.value;
 
-    let res = null;
+    let res;
     try {
       res = await fetch('/api/auth/login', {
         method: 'POST',
@@ -19,24 +21,27 @@ if (form) {
         body: JSON.stringify({ email, password })
       });
     } catch (err) {
-      // Sin servidor: se entra al menú igualmente
-      console.warn('API no disponible, entrando al menú sin validar:', err);
-    }
-
-    // Solo se bloquea el acceso si el servidor rechaza las credenciales
-    if (res && res.status === 401) {
-      const data = await res.json().catch(() => ({}));
-      alert(data.message || 'Email o contraseña incorrectos');
+      // No hay servidor: no se deja entrar
+      if (aviso) aviso.style.display = 'block';
+      alert('No hay conexión con el servidor.');
       return;
     }
 
-    if (res && res.ok) {
-      const data = await res.json().catch(() => ({}));
-      if (data.token) localStorage.setItem('token', data.token);
-    } else if (res) {
-      console.warn('Login no disponible (' + res.status + '), entrando al menú sin validar');
+    if (aviso) aviso.style.display = 'none';
+
+    const data = await res.json().catch(() => ({}));
+
+    if (res.ok && data.accessToken) {
+      localStorage.setItem('token', data.accessToken);
+      window.location.href = '/src/pages/menu.html';
+      return;
     }
 
-    window.location.href = form.action;
+    if (res.status === 401) {
+      alert(data.message || 'Credenciales incorrectas');
+    } else {
+      // Respuesta inesperada (por ejemplo 404 o 500): tampoco se deja entrar
+      alert('Error del servidor (' + res.status + ')');
+    }
   });
-}
+});

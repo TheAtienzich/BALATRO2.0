@@ -1,7 +1,5 @@
 # BALATRO 2.0
 
-
-
 # Inicio de partida y turnos
 
 Inicio de la partida
@@ -26,11 +24,7 @@ Estructura de un turno
 
 Una **ronda** son los 4 turnos, uno por cada jugador. Cuando la baraja se agota, las cartas descartadas y jugadas se barajan para formar una nueva.
 
-
-
-#  Guía de ejecución
-
-
+# Guía de ejecución
 
 ### 1. Instalar las dependencias
 
@@ -41,8 +35,6 @@ npm install express mongoose bcryptjs jsonwebtoken
 ```
 
 > `node_modules` no se sube a GitHub, por lo que es necesario instalar las dependencias en cada equipo.
-
-
 
 ### 2. Crear la cuenta de prueba
 
@@ -69,13 +61,13 @@ Servidor en http://localhost:3000
 ### 4. Iniciar sesión
 
 
-| Campo      | Valor                |
-|------------|----------------------|
-| Correo     | `admin@balatro.com`  |
-| Contraseña | `12345678`           |
+| Campo       | Valor               |
+| ----------- | ------------------- |
+| Correo      | `admin@balatro.com` |
+| Contraseña | `12345678`          |
 
 Tras iniciar sesión correctamente, se redirige a `/menu.html`.
 
 ---
 
-> **Nota:** en macOS o Linux, usar `/` en lugar de `\` en las rutas de los comandos (por ejemplo, `node server/seed.js`).
+> **Nota:** para iniciar el servidor : `node server\app.js`.
