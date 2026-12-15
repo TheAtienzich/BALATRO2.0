@@ -1,10 +1,32 @@
 const $=s=>document.querySelector(s);
 const SU=['♠','♥','♦','♣'], RK={11:'J',12:'Q',13:'K',14:'A'};
-const TC={Fuego:'#e5532d',Agua:'#3b8fe8',Planta:'#4cae4f','Eléctrico':'#f5c518',Normal:'#9aa0a6'};
-const POOL=[['Pikachu','Eléctrico',70],['Charmander','Fuego',78],['Squirtle','Agua',88],['Bulbasaur','Planta',90],['Meowth','Normal',80]];
-const STRONG={Fuego:['Planta'],Agua:['Fuego'],Planta:['Agua'],'Eléctrico':['Agua']};
-const WEAK={Fuego:['Agua','Fuego'],Agua:['Agua','Planta'],Planta:['Fuego','Planta'],'Eléctrico':['Planta','Eléctrico']};
-const eff=(a,d)=>(STRONG[a]||[]).includes(d)?2:(WEAK[a]||[]).includes(d)?.5:1;
+// Tipos: nombre en la PokéAPI -> [nombre en español, color]
+const TIPOS={normal:['Normal','#9aa0a6'],fire:['Fuego','#e5532d'],water:['Agua','#3b8fe8'],grass:['Planta','#4cae4f'],electric:['Eléctrico','#f5c518'],ice:['Hielo','#74cec0'],fighting:['Lucha','#c03028'],poison:['Veneno','#a040a0'],ground:['Tierra','#e0c068'],flying:['Volador','#a890f0'],psychic:['Psíquico','#f85888'],bug:['Bicho','#a8b820'],rock:['Roca','#b8a038'],ghost:['Fantasma','#705898'],dragon:['Dragón','#7038f8'],dark:['Siniestro','#705848'],steel:['Acero','#b8b8d0'],fairy:['Hada','#ee99ac']};
+const TC=Object.fromEntries(Object.values(TIPOS));
+// Tabla oficial de efectividades: atacante -> [x2, x0.5, x0]
+const TABLA={
+ Normal:[[],['Roca','Acero'],['Fantasma']],
+ Fuego:[['Planta','Hielo','Bicho','Acero'],['Fuego','Agua','Roca','Dragón'],[]],
+ Agua:[['Fuego','Tierra','Roca'],['Agua','Planta','Dragón'],[]],
+ Planta:[['Agua','Tierra','Roca'],['Fuego','Planta','Veneno','Volador','Bicho','Dragón','Acero'],[]],
+ 'Eléctrico':[['Agua','Volador'],['Planta','Eléctrico','Dragón'],['Tierra']],
+ Hielo:[['Planta','Tierra','Volador','Dragón'],['Fuego','Agua','Hielo','Acero'],[]],
+ Lucha:[['Normal','Hielo','Roca','Siniestro','Acero'],['Veneno','Volador','Psíquico','Bicho','Hada'],['Fantasma']],
+ Veneno:[['Planta','Hada'],['Veneno','Tierra','Roca','Fantasma'],['Acero']],
+ Tierra:[['Fuego','Eléctrico','Veneno','Roca','Acero'],['Planta','Bicho'],['Volador']],
+ Volador:[['Planta','Lucha','Bicho'],['Eléctrico','Roca','Acero'],[]],
+ 'Psíquico':[['Lucha','Veneno'],['Psíquico','Acero'],['Siniestro']],
+ Bicho:[['Planta','Psíquico','Siniestro'],['Fuego','Lucha','Veneno','Volador','Fantasma','Acero','Hada'],[]],
+ Roca:[['Fuego','Hielo','Volador','Bicho'],['Lucha','Tierra','Acero'],[]],
+ Fantasma:[['Psíquico','Fantasma'],['Siniestro'],['Normal']],
+ 'Dragón':[['Dragón'],['Acero'],['Hada']],
+ Siniestro:[['Psíquico','Fantasma'],['Lucha','Siniestro','Hada'],[]],
+ Acero:[['Hielo','Roca','Hada'],['Fuego','Agua','Eléctrico','Acero'],[]],
+ Hada:[['Lucha','Dragón','Siniestro'],['Fuego','Veneno','Acero'],[]]};
+const eff=(a,d)=>{const r=TABLA[a];if(!r)return 1;return r[0].includes(d)?2:r[1].includes(d)?.5:r[2].includes(d)?0:1};
+// Pokémon gratuitos: [nombre, tipo, vida, id PokéAPI]. Sirven de relleno y de respaldo sin conexión.
+const POOL=[['Pikachu','Eléctrico',70,25],['Charmander','Fuego',78,4],['Squirtle','Agua',88,7],['Bulbasaur','Planta',90,1],['Meowth','Normal',80,52]];
+const sprite=id=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
 // [nombre, multiplicador, dinero]
 const H=[['Carta alta',1,1],['Pareja',1.25,1],['Doble pareja',1.5,1],['Trío',1.75,1],['Escalera',2,2],['Color',2,2],['Full',2.5,3],['Póker',3,3],['Escalera de color',4,3],['Escalera real',6,4]];
 const AFILADO=[1,2,3,6,7];
@@ -13,7 +35,7 @@ const JOK=[['Descarte extra','Común',2,'+1 descarte por turno','#9aa5b8'],['Man
  ['Carta comodín','Mítico',8,'Una carta cuenta como la que quieras (pendiente)','#a855f7'],['Segunda oportunidad','Mítico',8,'Un Pokémon sobrevive con 1 de vida, una vez','#a855f7']];
 const UPG=[['Coraza',4,'+25% de vida máxima'],['Afinidad',4,'+25% de daño de ese Pokémon'],['Vampirismo',4,'Se cura el 10% del daño que hace'],['Reflejos',4,'Recibe un 15% menos de daño']];
 
-const mk=p=>({n:p[0],t:p[1],hp:p[2],max:p[2],up:1,vamp:0,red:0,upg:false});
+const mk=p=>({n:p[0],t:p[1],hp:p[2],max:p[2],img:sprite(p[3]),up:1,vamp:0,red:0,upg:false});
 const P=['Tú','Rival_07','Rival_12','Rival_23'].map((n,i)=>({n,i,money:2,team:POOL.map(mk),jk:[],out:false,sel:0,second:true}));
 let G={cur:0,round:1,deck:[],hand:[],sel:new Set(),disc:2,phase:'idle',offers:[],upgN:0,pending:null,busy:false};
 
@@ -68,7 +90,7 @@ function attack(ai,hand,ti,tj){
  return`${a.n}: ${at.n} usa ${hand.name} sobre ${P[ti].team[tj].n} (-${d})${ef}`}
 
 /* ---------- render ---------- */
-const pk=(pi,i)=>{const x=P[pi].team[i];return`<div class="pk ${x.hp<=0?'dead':''} ${x.upg?'upg':''} ${pi==0&&P[0].sel==i?'sel':''}" data-p="${pi}" data-i="${i}" style="--c:${TC[x.t]}"><b>${x.n[0]}</b><span>${x.n}</span><small>${Math.ceil(x.hp)}</small><i><u style="width:${100*x.hp/x.max}%"></u></i></div>`};
+const pk=(pi,i)=>{const x=P[pi].team[i];return`<div class="pk ${x.hp<=0?'dead':''} ${x.upg?'upg':''} ${pi==0&&P[0].sel==i?'sel':''}" data-p="${pi}" data-i="${i}" style="--c:${TC[x.t]}"><b>${x.img?`<img src="${x.img}" alt="${x.n}" loading="lazy">`:x.n[0]}</b><span>${x.n}</span><small>${Math.ceil(x.hp)}</small><i><u style="width:${100*x.hp/x.max}%"></u></i></div>`};
 function render(){
  for(let p=1;p<4;p++){const r=P[p];$('#rv'+p).className='rv'+(G.cur==p?' act':'')+(r.out?' out':'');
   $('#rv'+p).innerHTML=`<h3>${r.n}<em>$${r.money}</em></h3><div class="team">${r.team.map((_,i)=>pk(p,i)).join('')}</div>`}
@@ -189,13 +211,34 @@ function applyUpg(x){
  G.offers.splice(G.offers.indexOf(o),1);G.pending=null;document.body.classList.remove('upg');
  toast(n+' aplicada a '+x.n);render()}
 
+/* ---------- equipo equipado en el armario ---------- */
+// Lee 'balatro-equipo-pokemon' (lo guarda armario_pokemon.js), pide los datos a la PokéAPI
+// y completa hasta 5 con los gratuitos. Vida = HP base x2 acotada a 60-300 (propuesta).
+async function datosPokemon(nombre){
+ const k='balatro-pk-'+nombre;
+ try{const c=localStorage.getItem(k);if(c)return JSON.parse(c)}catch(e){}
+ const r=await fetch('https://pokeapi.co/api/v2/pokemon/'+encodeURIComponent(nombre));
+ if(!r.ok)throw new Error(nombre);
+ const d=await r.json(),hp=d.stats.find(s=>s.stat.name=='hp').base_stat;
+ const n=d.name.charAt(0).toUpperCase()+d.name.slice(1);
+ const p=[n,(TIPOS[d.types[0].type.name]||TIPOS.normal)[0],Math.max(60,Math.min(300,hp*2)),d.id];
+ try{localStorage.setItem(k,JSON.stringify(p))}catch(e){}
+ return p}
+async function cargarEquipo(){
+ let nombres=[];
+ try{nombres=JSON.parse(localStorage.getItem('balatro-equipo-pokemon'))||[]}catch(e){}
+ const eq=(await Promise.all(nombres.slice(0,5).map(n=>datosPokemon(n).catch(()=>POOL.find(p=>p[0].toLowerCase()==n))))).filter(Boolean);
+ for(const p of POOL){if(eq.length>=5)break;if(!eq.some(e=>e[0]==p[0]))eq.push(p)}
+ P[0].team=eq.map(mk)}
+
 /* ---------- arranque con pantalla de carga ---------- */
+const equipoListo=cargarEquipo().catch(()=>{});
 const pasos=['Barajando el mazo…','Cargando Pokémon…','Montando la mesa…','Buscando rivales…','¡Listo!'];
 let pr=0;
 const iv=setInterval(()=>{
  pr=Math.min(100,pr+4+Math.random()*9);
  $('#cargaBar').style.width=pr+'%';$('#cargaTxt').textContent=pasos[Math.min(4,pr/20|0)];
- if(pr>=100){clearInterval(iv);setTimeout(()=>{$('#carga').classList.add('off');init()},400)}},160);
+ if(pr>=100){clearInterval(iv);equipoListo.then(()=>setTimeout(()=>{$('#carga').classList.add('off');init()},400))}},160);
 function init(){
  G.deck=newDeck();newOffers();
  G.cur=Math.random()*4|0; // el randomizador decide quién abre

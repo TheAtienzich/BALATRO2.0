@@ -1789,3 +1789,8 @@ body.shopOn .shop{transform:none}body.shopOn .veil{opacity:1;visibility:visible}
     .mid{border-radius:24px}.deck{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+/* Sprite del Pokémon dentro del círculo de su tipo */
+.pk{grid-template-columns:34px 1fr auto}
+.pk b{width:32px;height:32px;overflow:hidden}
+.pk b img{width:140%;height:140%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
