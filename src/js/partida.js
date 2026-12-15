@@ -138,9 +138,9 @@ function drawShop(){
  if(!S)return;const me=yo(),of=S.mio.ofertas;
  $('#shTit').textContent='Tienda · Ronda '+S.round;$('#shMoney').textContent='$'+me.money;
  $('#offers').innerHTML=of.map((o,i)=>o.k=='j'
-  ?`<div class="of" style="--k:${o.d[4]}"><em>${o.d[1].toUpperCase()}</em><h4>${o.d[0]}</h4><p>${o.d[3]}</p><button class="btn" data-b="${i}">Comprar · $${o.d[2]}</button></div>`
-  :`<div class="of m" style="--k:var(--red)"><em>MEJORA</em><h4>${o.d[0]}</h4><p>${o.d[2]}</p><button class="btn" data-b="${i}">Comprar · $${o.d[1]}</button></div>`).join('')||'<p style="color:var(--mut)">Todo vendido. Vuelve en la próxima ronda de tienda.</p>';
- $('#sell').innerHTML='Vender comodín (50%): '+(S.mio.jk.map((j,i)=>`<button class="btn" data-s="${i}">${j[0]} · $${j[2]/2}</button>`).join('')||'ninguno')+` <span style="margin-left:auto">Mejoras usadas: ${S.mio.upgN}/2</span>`}
+  ?`<div class="of" style="--k:${o.d[4]}"><em>${o.d[1].toUpperCase()}</em><h4>${o.d[0]}</h4><p>${o.d[3]}</p><button class="g-btn" data-b="${i}">Comprar · $${o.d[2]}</button></div>`
+  :`<div class="of m" style="--k:var(--red)"><em>MEJORA</em><h4>${o.d[0]}</h4><p>${o.d[2]}</p><button class="g-btn" data-b="${i}">Comprar · $${o.d[1]}</button></div>`).join('')||'<p style="color:var(--mut)">Todo vendido. Vuelve en la próxima ronda de tienda.</p>';
+ $('#sell').innerHTML='Vender comodín (50%): '+(S.mio.jk.map((j,i)=>`<button class="g-btn" data-s="${i}">${j[0]} · $${j[2]/2}</button>`).join('')||'ninguno')+` <span style="margin-left:auto">Mejoras usadas: ${S.mio.upgN}/2</span>`}
 const shop=on=>document.body.classList.toggle('shopOn',on);
 $('#bShop').onclick=()=>{drawShop();shop(true)};$('#bCerrar').onclick=()=>shop(false);$('#veil').onclick=()=>shop(false);
 document.addEventListener('keydown',e=>{if(e.key=='Escape')shop(false)});

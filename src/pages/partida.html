@@ -6,7 +6,7 @@
   <title>Partida | Póker Pokémon</title>
   <link rel="stylesheet" href="../css/partida.css">
 </head>
-<body>
+<body class="partida">
 
   <!-- ============ 1. PANTALLA DE CARGA ============ -->
   <!-- Ocupa toda la pantalla y se oculta sola al llegar la barra al 100% -->
@@ -24,10 +24,10 @@
       <h1>Sala de juego</h1>
       <div id="salaEntrar">
         <label>Tu nombre <input id="sNombre" maxlength="16" placeholder="Jugador"></label>
-        <button class="btn go" id="bCrear">Crear sala</button>
+        <button class="g-btn g-go" id="bCrear">Crear sala</button>
         <div class="sala-unirse">
           <input id="sCodigo" maxlength="4" placeholder="CÓDIGO">
-          <button class="btn" id="bUnirse">Unirse</button>
+          <button class="g-btn" id="bUnirse">Unirse</button>
         </div>
       </div>
       <div id="salaDentro" hidden>
@@ -35,9 +35,9 @@
         <ol id="sLista"></ol>
         <p id="sEspera"></p>
         <div class="sala-acts">
-          <button class="btn" id="bBots" hidden>Rellenar con bots</button>
-          <button class="btn go" id="bEmpezar" hidden>Empezar</button>
-          <button class="btn" id="bSalir">Salir</button>
+          <button class="g-btn" id="bBots" hidden>Rellenar con bots</button>
+          <button class="g-btn g-go" id="bEmpezar" hidden>Empezar</button>
+          <button class="g-btn" id="bSalir">Salir</button>
         </div>
       </div>
       <a href="menu.html" class="sala-volver">Volver al menú</a>
@@ -52,7 +52,7 @@
     </div>
     <div class="hud-right">
       <span class="gold" id="dinero">$2</span>            <!-- tu dinero -->
-      <button class="btn" id="bShop">Tienda</button>      <!-- abre la tienda -->
+      <button class="g-btn" id="bShop">Tienda</button>      <!-- abre la tienda -->
     </div>
   </header>
 
@@ -82,9 +82,9 @@
     <div class="hand" id="hand" aria-label="Tu mano"></div>  <!-- tus 7 cartas -->
 
     <div class="acts">
-      <button class="btn" id="bAuto">Mejor mano</button>
-      <button class="btn" id="bDesc">Descartar</button>
-      <button class="btn go" id="bJugar">Jugar mano</button>
+      <button class="g-btn" id="bAuto">Mejor mano</button>
+      <button class="g-btn" id="bDesc">Descartar</button>
+      <button class="g-btn g-go" id="bJugar">Jugar mano</button>
     </div>
   </section>
 
@@ -98,7 +98,7 @@
       </div>
       <div class="hud-right">
         <span class="gold" id="shMoney"></span>
-        <button class="btn" id="bCerrar">Cerrar ▾</button>
+        <button class="g-btn" id="bCerrar">Cerrar ▾</button>
       </div>
     </header>
     <div class="offers" id="offers"></div>  <!-- 3 comodines + 2 mejoras -->
@@ -110,7 +110,7 @@
   <div class="end" id="end">
     <h1 id="endT"></h1>
     <p id="endTxt"></p>
-    <button class="btn go" id="bOtra">Volver a la sala</button>
+    <button class="g-btn g-go" id="bOtra">Volver a la sala</button>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
