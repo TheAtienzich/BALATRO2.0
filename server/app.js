@@ -12,6 +12,14 @@ app.use(express.json());
 // API
 app.use('/api/auth', require('./routes/auth'));
 
+// Datos de un Pokémon (los pide la sala para mostrar el equipo)
+const { obtener } = require('./game/pokedex');
+app.get('/api/pokemon/:nombre', async (req, res) => {
+  const p = await obtener(req.params.nombre);
+  if (!p) return res.status(404).json({ message: 'Pokémon no encontrado' });
+  res.json(p);
+});
+
 // Frontend: solo lo que necesita la web (nunca server/, .env ni seed.js)
 const raiz = path.join(__dirname, '..');
 app.use('/src', express.static(path.join(raiz, 'src')));

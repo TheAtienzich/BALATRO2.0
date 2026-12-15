@@ -25,23 +25,18 @@ const asiento=i=>(i-S.yo+4)%4;
 const jugadorEn=a=>S.jugadores[(S.yo+a)%4];
 
 /* ---------- equipo equipado en el armario ---------- */
-// Lee 'balatro-equipo-pokemon' (lo guarda armario_pokemon.js), pide los datos a la PokéAPI
-// Vida = HP base x2 acotada a 60-300 (propuesta). Solo se juega con los equipados: hacen falta 5.
+// Lee 'balatro-equipo-pokemon' (lo guarda armario_pokemon.js) y pide los datos al servidor,
+// que es quien consulta la PokéAPI. Solo se juega con los equipados: hacen falta 5.
 async function datosPokemon(nombre){
- const k='balatro-pk-'+nombre;
- try{const c=localStorage.getItem(k);if(c)return JSON.parse(c)}catch(e){}
- const r=await fetch('https://pokeapi.co/api/v2/pokemon/'+encodeURIComponent(nombre));
+ const r=await fetch('/api/pokemon/'+encodeURIComponent(nombre));
  if(!r.ok)throw new Error(nombre);
- const d=await r.json(),hp=d.stats.find(s=>s.stat.name=='hp').base_stat;
- const n=d.name.charAt(0).toUpperCase()+d.name.slice(1);
- const p=[n,(TIPOS[d.types[0].type.name]||TIPOS.normal)[0],Math.max(60,Math.min(300,hp*2)),d.id];
- try{localStorage.setItem(k,JSON.stringify(p))}catch(e){}
- return p}
+ return r.json()}
 async function cargarEquipo(){
  let nombres=[];
  try{nombres=JSON.parse(localStorage.getItem('balatro-equipo-pokemon'))||[]}catch(e){}
- const eq=(await Promise.all(nombres.slice(0,5).map(n=>datosPokemon(n).catch(()=>POOL.find(p=>p[0].toLowerCase()==n))))).filter(Boolean);
- return{eq,pedidos:nombres.slice(0,5).length}}
+ nombres=nombres.slice(0,5);
+ const eq=(await Promise.all(nombres.map(n=>datosPokemon(n).catch(()=>null)))).filter(Boolean);
+ return{eq,nombres,pedidos:nombres.length}}
 
 /* ---------- render ---------- */
 const pk=(pi,i)=>{const p=S.jugadores[pi],x=p.team[i],a=asiento(pi);
@@ -156,24 +151,24 @@ $('#sell').addEventListener('click',e=>{
  const b=e.target.closest('[data-s]');if(b)accion('vender',{comodin:+b.dataset.s})});
 
 /* ---------- emparejamiento ---------- */
-let equipo=[];
+let equipo=[],nombresEquipo=[];
 $('#sNombre').textContent=Sesion.nombre;
 const vista=v=>['salaEntrar','salaBuscando','salaDentro'].forEach(id=>$('#'+id).hidden=id!==v);
 function pintarEquipo(r){
- equipo=r.eq;
+ equipo=r.eq;nombresEquipo=r.nombres||[];
  $('#sEquipo').innerHTML=[0,1,2,3,4].map(i=>{const p=equipo[i];
   return p?`<img src="${Reglas.sprite(p[3])}" alt="${p[0]}" title="${p[0]} · ${p[1]} · ${p[2]} PS" style="--c:${TC[p[1]]}">`:'<span class="hueco"></span>'}).join('');
  const ok=equipo.length===5;
  let msg='';
  if(r.pedidos<5)msg=`Necesitas 5 Pokémon equipados para jugar (tienes ${r.pedidos}).`;
- else if(!ok)msg='No se han podido cargar los datos de algún Pokémon desde la PokéAPI. Revisa tu conexión y recarga.';
+ else if(!ok)msg='No se han podido cargar los datos de algún Pokémon. Recarga la página en unos segundos.';
  $('#sAviso').hidden=ok;$('#sAviso').innerHTML=msg+' <a href="armario_pokemon.html">Ir al armario</a>';
  document.querySelectorAll('#salaEntrar button').forEach(b=>b.disabled=!ok)}
-$('#bModoBots').onclick=()=>socket.emit('jugar-bots',{equipo});
-$('#bModoBuscar').onclick=()=>{socket.emit('buscar',{equipo});vista('salaBuscando')};
+$('#bModoBots').onclick=()=>socket.emit('jugar-bots',{equipo:nombresEquipo});
+$('#bModoBuscar').onclick=()=>{socket.emit('buscar',{equipo:nombresEquipo});vista('salaBuscando')};
 $('#bCancelar').onclick=()=>{socket.emit('cancelar-busqueda');vista('salaEntrar')};
-$('#bCrear').onclick=()=>socket.emit('crear-sala',{equipo});
-$('#bUnirse').onclick=()=>socket.emit('unirse-sala',{codigo:$('#sCodigo').value,equipo});
+$('#bCrear').onclick=()=>socket.emit('crear-sala',{equipo:nombresEquipo});
+$('#bUnirse').onclick=()=>socket.emit('unirse-sala',{codigo:$('#sCodigo').value,equipo:nombresEquipo});
 $('#bBots').onclick=()=>socket.emit('rellenar-bots');
 $('#bEmpezar').onclick=()=>socket.emit('empezar');
 $('#bSalir').onclick=()=>{socket.emit('salir');sessionStorage.removeItem(SESION);vista('salaEntrar')};
@@ -199,7 +194,7 @@ socket.on('connect',()=>{const g=sessionStorage.getItem(SESION);if(g)socket.emit
 socket.on('disconnect',()=>toast('Conexión perdida, reconectando…'));
 
 /* ---------- arranque con pantalla de carga ---------- */
-const equipoListo=cargarEquipo().then(pintarEquipo).catch(()=>pintarEquipo({eq:[],pedidos:0}));
+const equipoListo=cargarEquipo().then(pintarEquipo).catch(()=>pintarEquipo({eq:[],nombres:[],pedidos:0}));
 const pasos=['Barajando el mazo…','Cargando Pokémon…','Montando la mesa…','Buscando rivales…','¡Listo!'];
 let pr=0;
 const iv=setInterval(()=>{

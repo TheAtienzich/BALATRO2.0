@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const { Server } = require('socket.io');
 const { Partida, validarEquipo } = require('./game/partida');
 const { verificar } = require('./models/auth');
+const { equipoDesdeNombres } = require('./game/pokedex');
 
 const salas = new Map();
 const cola = []; // sockets buscando partida pública
@@ -82,24 +83,25 @@ module.exports = function iniciarSockets(httpServer) {
 
   io.on('connection', (socket) => {
     const libre = () => !socket.data.sala && !cola.some((x) => x.socket === socket);
-    function equipoValido(equipo) {
-      const eq = validarEquipo(equipo);
+    // El cliente manda los nombres de sus 5 Pokémon; los datos los pone el servidor.
+    async function equipoValido(nombres) {
+      const eq = validarEquipo(await equipoDesdeNombres(nombres));
       if (!eq) socket.emit('aviso', 'Necesitas 5 Pokémon distintos equipados en el armario');
       return eq;
     }
 
-    socket.on('jugar-bots', ({ equipo } = {}) => {
+    socket.on('jugar-bots', async ({ equipo } = {}) => {
       if (!libre()) return;
-      const eq = equipoValido(equipo); if (!eq) return;
+      const eq = await equipoValido(equipo); if (!eq || !libre()) return;
       const s = nuevaSala(false);
       s.host = meter(socket, s, eq).id;
       s.jugadores.push(bot(1), bot(2), bot(3));
       empezar(s);
     });
 
-    socket.on('buscar', ({ equipo } = {}) => {
+    socket.on('buscar', async ({ equipo } = {}) => {
       if (!libre()) return;
-      const eq = equipoValido(equipo); if (!eq) return;
+      const eq = await equipoValido(equipo); if (!eq || !libre()) return;
       cola.push({ socket, equipo: eq });
       if (cola.length >= 4) {
         const s = nuevaSala(true);
@@ -111,21 +113,21 @@ module.exports = function iniciarSockets(httpServer) {
 
     socket.on('cancelar-busqueda', () => salirDeCola(socket));
 
-    socket.on('crear-sala', ({ equipo } = {}) => {
+    socket.on('crear-sala', async ({ equipo } = {}) => {
       if (!libre()) return;
-      const eq = equipoValido(equipo); if (!eq) return;
+      const eq = await equipoValido(equipo); if (!eq || !libre()) return;
       const s = nuevaSala(false);
       s.host = meter(socket, s, eq).id;
       emitirSala(s);
     });
 
-    socket.on('unirse-sala', ({ codigo, equipo } = {}) => {
+    socket.on('unirse-sala', async ({ codigo, equipo } = {}) => {
       if (!libre()) return;
       const s = salas.get(String(codigo || '').toUpperCase().trim());
       if (!s || s.publica) return socket.emit('aviso', 'No existe ninguna sala con ese código');
       if (s.partida) return socket.emit('aviso', 'La partida ya ha empezado');
       if (s.jugadores.length >= 4) return socket.emit('aviso', 'La sala está llena');
-      const eq = equipoValido(equipo); if (!eq) return;
+      const eq = await equipoValido(equipo); if (!eq || !libre()) return;
       meter(socket, s, eq);
       emitirSala(s);
     });
