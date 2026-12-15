@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
     <script src="../js/sesion.js"></script>
+    <script src="../js/cuenta.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script>
@@ -21,7 +22,7 @@
         </div>
         <div style="display: flex; gap: 10px; align-items: center;">
             <div class="currency-display">
-                🪙 <span id="user-fichas">1,450</span> Divisas
+                🪙 <span id="user-fichas">…</span> Divisas
             </div>
             <a href="tienda.html" class="btn btn-outline" style="width: auto;">Volver</a>
         </div>
@@ -42,38 +43,7 @@
 
     <!-- Catálogo de Pokémon a la venta -->
     <section class="shop-grid" id="pokemon-catalog">
-        <!-- Carta Pikachu: Ya está en el armario -> Clase 'comprado' -->
-        <article class="item-card comprado">
-            <span class="item-badge" style="color: #10b981;">✓ En propiedad</span>
-            <div class="pokemon-img-box">
-                <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="Pikachu">
-            </div>
-            <h3 class="item-name">Pikachu</h3>
-            <span class="item-price" style="color: #10b981;">OBTENIDA</span>
-            <button class="btn btn-comprado" style="font-size: 0.8rem;" disabled>Ya en el Armario</button>
-        </article>
-
-        <!-- Carta Gengar -->
-        <article class="item-card">
-            <span class="item-badge">#094 • Fantasma</span>
-            <div class="pokemon-img-box">
-                <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png" alt="Gengar">
-            </div>
-            <h3 class="item-name">Gengar</h3>
-            <span class="item-price">🪙 850 Divisas</span>
-            <button class="btn btn-primary" style="font-size: 0.8rem;">Comprar Carta</button>
-        </article>
-
-        <!-- Carta Mewtwo -->
-        <article class="item-card">
-            <span class="item-badge">#150 • Psíquico</span>
-            <div class="pokemon-img-box">
-                <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png" alt="Mewtwo">
-            </div>
-            <h3 class="item-name">Mewtwo</h3>
-            <span class="item-price">🪙 1,500 Divisas</span>
-            <button class="btn btn-primary" style="font-size: 0.8rem;">Comprar Carta</button>
-        </article>
+        <p class="lobby-message">Cargando tienda…</p>
     </section>
 </main>
 
@@ -161,5 +131,6 @@
       window.location.hash = '#';
     }
 </script>
+<script src="../js/tienda_pokemon.js"></script>
 </body>
 </html>

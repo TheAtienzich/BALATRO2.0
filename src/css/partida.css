@@ -1824,3 +1824,12 @@ body.shopOn .shop{transform:none}body.shopOn .veil{opacity:1;visibility:visible}
 #salaBuscando{display:flex;flex-direction:column;align-items:center;gap:12px}
 .spinner{width:36px;height:36px;border:4px solid var(--bd);border-top-color:var(--gold);border-radius:50%;animation:gira 1s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
+
+/* Perfil en la mesa: avatar con marco, nivel y racha */
+.quien{display:flex;align-items:center;gap:6px;min-width:0}
+.quien>span{display:flex;flex-direction:column;min-width:0}
+.ins{color:var(--gold);font-weight:600;font-size:10px}
+.hud-yo{display:flex;align-items:center;gap:6px}
+.avatar{--tam:26px;--marco:transparent;display:inline-grid;place-items:center;width:var(--tam);height:var(--tam);border-radius:50%;padding:2px;background:var(--marco);flex-shrink:0}
+.avatar img,.avatar b{width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--ctl);display:grid;place-items:center;font-size:11px;color:var(--mut)}
+.premio{text-align:center;display:flex;flex-direction:column;gap:6px;font-size:15px}

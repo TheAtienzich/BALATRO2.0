@@ -31,12 +31,22 @@ async function datosPokemon(nombre){
  const r=await fetch('/api/pokemon/'+encodeURIComponent(nombre));
  if(!r.ok)throw new Error(nombre);
  return r.json()}
+// El equipo sale de la cuenta (lo elegido en el armario); sin servidor de cuentas, de localStorage.
+let MI_PERFIL=null;
 async function cargarEquipo(){
  let nombres=[];
- try{nombres=JSON.parse(localStorage.getItem('balatro-equipo-pokemon'))||[]}catch(e){}
+ try{MI_PERFIL=await Cuenta.yo();nombres=MI_PERFIL.equipo}
+ catch(e){try{nombres=JSON.parse(localStorage.getItem('balatro-equipo-pokemon'))||[]}catch(e2){}}
  nombres=nombres.slice(0,5);
  const eq=(await Promise.all(nombres.map(n=>datosPokemon(n).catch(()=>null)))).filter(Boolean);
  return{eq,nombres,pedidos:nombres.length}}
+
+/* ---------- perfiles (foto, marco, nivel, racha) ---------- */
+let PF=[];
+socket.on('perfiles',p=>{PF=p;render()});
+const insignias=i=>{const p=PF[i];if(!p||p.bot)return'';
+ return`<small class="ins">Nv ${p.nivel}${p.racha?` · 🔥${p.racha}`:''}</small>`};
+const avatar=(i,t)=>{const p=PF[i];return p&&!p.bot?Cuenta.avatarHTML(p.foto,p.marco,t||26):''};
 
 /* ---------- render ---------- */
 const pk=(pi,i)=>{const p=S.jugadores[pi],x=p.team[i],a=asiento(pi);
@@ -47,7 +57,8 @@ function render(){
  const me=yo();
  for(let a=1;a<4;a++){const r=jugadorEn(a);
   $('#rv'+a).className='rv'+(S.cur==r.i?' act':'')+(r.out?' out':'')+(r.conectado||r.bot?'':' off');
-  $('#rv'+a).innerHTML=`<h3>${r.n}${r.bot?' 🤖':''}<em>$${r.money}</em></h3><div class="team">${r.team.map((_,i)=>pk(r.i,i)).join('')}</div>`}
+  $('#rv'+a).innerHTML=`<h3><span class="quien">${avatar(r.i)}<span>${r.n}${r.bot?' 🤖':''}${insignias(r.i)}</span></span><em>$${r.money}</em></h3><div class="team">${r.team.map((_,i)=>pk(r.i,i)).join('')}</div>`}
+ $('#hudYo').innerHTML=`${avatar(S.yo,30)}${insignias(S.yo)}`;
  $('#miEquipo').innerHTML=me.team.map((_,i)=>pk(S.yo,i)).join('');
  $('#miJk').innerHTML=me.jk.map(j=>`<s>${j}</s>`).join('')||'<small style="color:var(--mut)">Sin comodines</small>';
  $('#ronda').textContent='Ronda '+S.round;
@@ -92,6 +103,12 @@ socket.on('estado',st=>{
  const ult=S.log[S.log.length-1];if(ult&&ult!==antes&&/tienda|eliminado|desconectado|reconectado/.test(ult))toast(ult);
  if(S.terminada)fin()});
 socket.on('aviso',toast);
+// XP, nivel, marcos y racha al terminar (lo guarda el servidor en tu cuenta).
+socket.on('recompensa',r=>{
+ $('#endPremio').innerHTML=`<p>+${r.xp} XP${r.fichas?` · +${r.fichas} fichas`:''}</p>`+
+  (r.subeNivel?`<p class="gold">¡Subes a nivel ${r.nivel}!</p>`:'')+
+  (r.marcos.length?`<p>Nuevo marco desbloqueado: <b>${r.marcos.join(', ')}</b> (elígelo en tu perfil)</p>`:'')+
+  `<p>${r.racha?`Racha de victorias: 🔥 ${r.racha}`:'Racha reiniciada'} · Mejor racha: ${r.mejorRacha}</p>`});
 
 /* ---------- mi turno ---------- */
 $('#hand').addEventListener('click',e=>{
@@ -153,6 +170,7 @@ $('#sell').addEventListener('click',e=>{
 /* ---------- emparejamiento ---------- */
 let equipo=[],nombresEquipo=[];
 $('#sNombre').textContent=Sesion.nombre;
+Cuenta.yo().then(u=>$('#sNombre').textContent=u.nombre).catch(()=>{});
 const vista=v=>['salaEntrar','salaBuscando','salaDentro'].forEach(id=>$('#'+id).hidden=id!==v);
 function pintarEquipo(r){
  equipo=r.eq;nombresEquipo=r.nombres||[];

@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
   <script src="../js/sesion.js"></script>
+  <script src="../js/cuenta.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Partida | Póker Pokémon</title>
@@ -64,6 +65,7 @@
       <small id="turno"></small>    <!-- de quién es el turno -->
     </div>
     <div class="hud-right">
+      <span class="hud-yo" id="hudYo"></span>             <!-- tu avatar, nivel y racha -->
       <span class="gold" id="dinero">$2</span>            <!-- tu dinero -->
       <button class="g-btn" id="bShop">Tienda</button>      <!-- abre la tienda -->
     </div>
@@ -123,6 +125,7 @@
   <div class="end" id="end">
     <h1 id="endT"></h1>
     <p id="endTxt"></p>
+    <div id="endPremio" class="premio"></div>
     <button class="g-btn g-go" id="bOtra">Volver a la sala</button>
   </div>
 

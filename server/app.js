@@ -7,7 +7,7 @@ const iniciarSockets = require('./sockets');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json());
+app.use(express.json({ limit: '300kb' })); // la foto de perfil va en base64
 
 // API
 app.use('/api/auth', require('./routes/auth'));
@@ -19,6 +19,9 @@ app.get('/api/pokemon/:nombre', async (req, res) => {
   if (!p) return res.status(404).json({ message: 'Pokémon no encontrado' });
   res.json(p);
 });
+
+// Cuenta del jugador (perfil, equipo, marcos, tienda). Va después de las rutas públicas.
+app.use('/api', require('./routes/usuario'));
 
 // Frontend: solo lo que necesita la web (nunca server/, .env ni seed.js)
 const raiz = path.join(__dirname, '..');
