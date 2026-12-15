@@ -12,9 +12,11 @@ function crearPokemon(p) {
 }
 
 // El cliente manda su equipo; aquí se valida para que no pueda inventarse Pokémon imposibles.
-// Hacen falta exactamente 5 Pokémon distintos; si no, devuelve null.
+// Hacen falta exactamente 5 Pokémon distintos y como mucho 1 legendario o singular; si no, devuelve null.
+const MAX_LEGENDARIOS = 1;
 function validarEquipo(equipo) {
   if (!Array.isArray(equipo) || equipo.length !== 5) return null;
+  if (equipo.filter((p) => Array.isArray(p) && p[4]).length > MAX_LEGENDARIOS) return null;
   const ok = equipo
     .filter((p) => Array.isArray(p) && typeof p[0] === 'string' && p[0].trim() && R.TABLA[p[1]] && Number.isInteger(p[3]) && p[3] > 0)
     .map((p) => [p[0].trim().slice(0, 20), p[1], Math.max(60, Math.min(300, Math.round(+p[2] || 60))), p[3]]);
@@ -279,4 +281,4 @@ class Partida {
   cerrar() { clearTimeout(this.timer); }
 }
 
-module.exports = { Partida, validarEquipo };
+module.exports = { Partida, validarEquipo, MAX_LEGENDARIOS };

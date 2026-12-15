@@ -1,4 +1,4 @@
-// Datos de Pokémon para la partida: [nombre, tipo (es), vida, id PokéAPI].
+// Datos de Pokémon para la partida: [nombre, tipo (es), vida, id PokéAPI, legendario o singular].
 // El servidor los consulta a la PokéAPI y los guarda en memoria, así el cliente
 // solo envía nombres y no puede inventarse tipos ni vida. Los del armario van
 // también aquí como respaldo por si la PokéAPI no responde.
@@ -14,8 +14,8 @@ const RESPALDO = {
   eevee: ['Eevee', 'Normal', 110, 133],
   snorlax: ['Snorlax', 'Normal', 300, 143],
   lucario: ['Lucario', 'Lucha', 140, 448],
-  rayquaza: ['Rayquaza', 'Dragón', 210, 384],
-  mewtwo: ['Mewtwo', 'Psíquico', 212, 150],
+  rayquaza: ['Rayquaza', 'Dragón', 210, 384, true],
+  mewtwo: ['Mewtwo', 'Psíquico', 212, 150, true],
 };
 
 const cache = new Map(Object.entries(RESPALDO));
@@ -32,7 +32,9 @@ async function obtener(nombre) {
     const d = await r.json();
     const hp = d.stats.find((s) => s.stat.name === 'hp').base_stat;
     const tipo = (R.TIPOS[d.types[0].type.name] || R.TIPOS.normal)[0];
-    const p = [d.name.charAt(0).toUpperCase() + d.name.slice(1), tipo, Math.max(60, Math.min(300, hp * 2)), d.id];
+    const sp = await fetch(d.species.url, { signal: AbortSignal.timeout(8000) }).then((x) => x.json());
+    const p = [d.name.charAt(0).toUpperCase() + d.name.slice(1), tipo, Math.max(60, Math.min(300, hp * 2)), d.id,
+      !!(sp.is_legendary || sp.is_mythical)];
     cache.set(k, p);
     return p;
   } catch (e) {

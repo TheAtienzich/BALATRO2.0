@@ -157,10 +157,12 @@ const vista=v=>['salaEntrar','salaBuscando','salaDentro'].forEach(id=>$('#'+id).
 function pintarEquipo(r){
  equipo=r.eq;nombresEquipo=r.nombres||[];
  $('#sEquipo').innerHTML=[0,1,2,3,4].map(i=>{const p=equipo[i];
-  return p?`<img src="${Reglas.sprite(p[3])}" alt="${p[0]}" title="${p[0]} · ${p[1]} · ${p[2]} PS" style="--c:${TC[p[1]]}">`:'<span class="hueco"></span>'}).join('');
- const ok=equipo.length===5;
+  return p?`<img src="${Reglas.sprite(p[3])}" alt="${p[0]}" title="${p[0]} · ${p[1]} · ${p[2]} PS${p[4]?' · Legendario':''}" style="--c:${TC[p[1]]}">`:'<span class="hueco"></span>'}).join('');
+ const leg=equipo.filter(p=>p[4]);
+ const ok=equipo.length===5&&leg.length<=1;
  let msg='';
  if(r.pedidos<5)msg=`Necesitas 5 Pokémon equipados para jugar (tienes ${r.pedidos}).`;
+ else if(leg.length>1)msg=`Solo puedes llevar 1 Pokémon legendario o singular (llevas ${leg.map(p=>p[0]).join(' y ')}).`;
  else if(!ok)msg='No se han podido cargar los datos de algún Pokémon. Recarga la página en unos segundos.';
  $('#sAviso').hidden=ok;$('#sAviso').innerHTML=msg+' <a href="armario_pokemon.html">Ir al armario</a>';
  document.querySelectorAll('#salaEntrar button').forEach(b=>b.disabled=!ok)}
