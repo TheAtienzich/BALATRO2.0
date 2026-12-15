@@ -83,3 +83,11 @@ Tras iniciar sesión correctamente, se redirige a `/menu.html`.
 ---
 
 > **Nota:** para iniciar el servidor : `node server\app.js`.
+
+## Publicar en internet (Render + MongoDB Atlas)
+
+1. **MongoDB Atlas** (base de datos de las cuentas): crea un clúster gratuito M0, un usuario de base de datos y en *Network Access* permite `0.0.0.0/0`. Copia la cadena `mongodb+srv://…` y añade `/balatro` antes del `?`.
+2. **Render**: *New → Blueprint*, elige este repositorio y la rama. Render lee `render.yaml`; en `MONGODB_URI` pega la cadena de Atlas. `JWT_SECRET` se genera solo.
+3. La web queda en `https://balatro2.onrender.com` (o el nombre que asigne Render) y siempre empieza en el login.
+
+> El plan gratuito de Render se duerme tras 15 min sin visitas: la primera carga tarda ~1 min y las partidas en curso se pierden al dormirse.

@@ -1,0 +1,19 @@
+# Despliegue en Render (Blueprint). Render lee este archivo al crear el servicio.
+services:
+  - type: web
+    name: balatro2
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Cadena de conexión de MongoDB Atlas: se pega en el panel de Render al crear el servicio.
+      - key: MONGODB_URI
+        sync: false
+      # Clave de las sesiones: Render la genera sola y no cambia entre reinicios.
+      - key: JWT_SECRET
+        generateValue: true
