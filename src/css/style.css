@@ -1701,3 +1701,7 @@ body.theme-light .hub-footer span {
 .pf-marco:disabled{opacity:.35;cursor:not-allowed}
 .pf-avatar.con-marco{border:none;padding:5px;background:var(--marco);box-shadow:none}
 .pf-avatar.con-marco img{border-radius:50%}
+/* Botón desactivado (p. ej. "Faltan X fichas") */
+.btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
+/* Las plantillas de administrador aún no hacen nada: ocultas a los jugadores */
+.admin-action-bar{display:none}

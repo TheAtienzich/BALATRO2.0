@@ -22,7 +22,7 @@ function nuevoCodigo() {
   return c;
 }
 
-const limpiarNombre = (n) => String(n || '').trim().slice(0, 16) || 'Jugador';
+const limpiarNombre = (n) => String(n || '').replace(/[<>"'&]/g, '').trim().slice(0, 16) || 'Jugador';
 
 module.exports = function iniciarSockets(httpServer) {
   const io = new Server(httpServer);
@@ -94,7 +94,7 @@ module.exports = function iniciarSockets(httpServer) {
       const xp = (gana ? P.XP_VICTORIA : P.XP_DERROTA) + pj.kos * P.XP_POR_KO;
       const fichas = gana ? P.FICHAS_VICTORIA : 0;
       try {
-        const u = await User.findById(j.userId);
+        const u = await User.cargar(j.userId);
         if (!u) continue;
         const antes = P.nivel(u.xp);
         u.xp += xp; u.partidas += 1; u.fichas += fichas;
@@ -129,7 +129,7 @@ module.exports = function iniciarSockets(httpServer) {
     // sin ella (pruebas locales) se usan los nombres que manda el navegador.
     async function equipoValido(nombres) {
       try {
-        const u = mongoose.connection.readyState === 1 && await User.findById(socket.data.userId);
+        const u = mongoose.connection.readyState === 1 && await User.cargar(socket.data.userId);
         if (u) {
           nombres = u.equipo;
           socket.data.perfil = { nombre: u.perfil.nombre || u.name, foto: u.perfil.foto, marco: u.marco, nivel: P.nivel(u.xp), racha: u.racha };

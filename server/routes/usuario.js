@@ -15,7 +15,7 @@ router.use(async (req, res, next) => {
   if (!datos) return res.status(401).json({ message: 'Inicia sesión de nuevo' });
   if (mongoose.connection.readyState !== 1) return res.status(503).json({ message: 'Base de datos no disponible' });
   try {
-    req.user = await User.findById(datos.sub);
+    req.user = await User.cargar(datos.sub);
   } catch (e) {
     return res.status(503).json({ message: 'Base de datos no disponible' });
   }
@@ -57,6 +57,7 @@ router.put('/yo/perfil', async (req, res) => {
   if (nombre !== undefined) {
     const n = String(nombre).trim();
     if (n.length < 3 || n.length > 16) return err(res, 400, 'El nombre debe tener entre 3 y 16 caracteres');
+    if (/[<>"'&]/.test(n)) return err(res, 400, 'El nombre no puede llevar < > " \' ni &');
     u.perfil.nombre = n;
   }
   if (bio !== undefined) u.perfil.bio = String(bio).slice(0, 200);
@@ -103,7 +104,7 @@ router.post('/tienda/pokemon/:id', async (req, res) => {
   if (u.coleccion.includes(c.id)) return err(res, 409, 'Ya lo tienes en tu colección');
   if (u.fichas < c.precio) return err(res, 400, `Te faltan ${c.precio - u.fichas} fichas`);
   u.fichas -= c.precio;
-  u.coleccion.push(c.id);
+  u.coleccion = [...u.coleccion, c.id];
   await u.save();
   res.json(vista(u));
 });

@@ -27,4 +27,16 @@ const userSchema = new mongoose.Schema({
   mejorRacha: { type: Number, default: 0 },
 }, { timestamps: true });
 
+// Cuentas creadas antes de la v0.5 no tienen estos campos en la base de datos: Mongoose
+// rellena los valores por defecto al leer, pero al guardar solo escribe lo modificado
+// (un push sobre 'coleccion' borraría los 5 iniciales). Aquí se escriben completos una vez.
+const CAMPOS_V05 = ['perfil', 'marco', 'fichas', 'coleccion', 'equipo', 'xp', 'partidas', 'victorias', 'racha', 'mejorRacha'];
+userSchema.statics.cargar = async function (id) {
+  const u = await this.findById(id);
+  if (!u) return null;
+  const faltan = CAMPOS_V05.filter((c) => u.$isDefault(c));
+  if (faltan.length) { faltan.forEach((c) => u.markModified(c)); await u.save(); }
+  return u;
+};
+
 module.exports = mongoose.model('User', userSchema);

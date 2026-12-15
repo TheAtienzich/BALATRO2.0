@@ -19,6 +19,7 @@ let ultimoVisto=null;
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
 const accion=(tipo,datos)=>socket.emit('accion',{tipo,datos});
 const yo=()=>S&&S.jugadores[S.yo];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const miTurno=()=>S&&!S.terminada&&S.cur===S.yo&&!yo().out;
 // Asiento en pantalla: 0 = yo, 1..3 = rivales en orden de turno
 const asiento=i=>(i-S.yo+4)%4;
@@ -57,8 +58,8 @@ function render(){
  const me=yo();
  for(let a=1;a<4;a++){const r=jugadorEn(a);
   $('#rv'+a).className='rv'+(S.cur==r.i?' act':'')+(r.out?' out':'')+(r.conectado||r.bot?'':' off');
-  $('#rv'+a).innerHTML=`<h3><span class="quien">${avatar(r.i)}<span>${r.n}${r.bot?' 🤖':''}${insignias(r.i)}</span></span><em>$${r.money}</em></h3><div class="team">${r.team.map((_,i)=>pk(r.i,i)).join('')}</div>`}
- $('#hudYo').innerHTML=`${avatar(S.yo,30)}${insignias(S.yo)}`;
+  $('#rv'+a).innerHTML=`<h3><span class="quien">${avatar(r.i)}<span>${esc(r.n)}${r.bot?' 🤖':''}${insignias(r.i)}</span></span><em>$${r.money}</em></h3><div class="team">${r.team.map((_,i)=>pk(r.i,i)).join('')}</div>`}
+ $('#hudYo').innerHTML=`${avatar(S.yo,30)}<span class="quien-yo"><b>${esc(me.n)}</b>${insignias(S.yo)}</span>`;
  $('#miEquipo').innerHTML=me.team.map((_,i)=>pk(S.yo,i)).join('');
  $('#miJk').innerHTML=me.jk.map(j=>`<s>${j}</s>`).join('')||'<small style="color:var(--mut)">Sin comodines</small>';
  $('#ronda').textContent='Ronda '+S.round;
@@ -205,7 +206,7 @@ socket.on('sala',s=>{
  $('#sCod').textContent=s.codigo;
  const host=s.host===miId,faltan=4-s.jugadores.length;
  $('#sLista').innerHTML=[0,1,2,3].map(i=>{const j=s.jugadores[i];
-  return j?`<li>${j.nombre}${j.bot?' 🤖':''}${j.id===s.host?' · anfitrión':''}${j.id===miId?' (tú)':''}</li>`:'<li class="vacio">Esperando jugador…</li>'}).join('');
+  return j?`<li>${esc(j.nombre)}${j.bot?' 🤖':''}${j.id===s.host?' · anfitrión':''}${j.id===miId?' (tú)':''}</li>`:'<li class="vacio">Esperando jugador…</li>'}).join('');
  $('#sEspera').textContent=faltan?`Faltan ${faltan} jugador${faltan>1?'es':''}`:(host?'¡Sala completa!':'Esperando a que el anfitrión empiece…');
  $('#bBots').hidden=!host||!faltan;$('#bEmpezar').hidden=!host;$('#bEmpezar').disabled=!!faltan});
 

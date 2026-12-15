@@ -20,6 +20,9 @@ async function register({ name, email, password }) {
   if (!name || !email || !password) {
     throw Object.assign(new Error('Faltan datos'), { status: 400 });
   }
+  if (/[<>"'&]/.test(name) || String(name).trim().length > 16) {
+    throw Object.assign(new Error('Nombre no válido (máx. 16, sin < > " \' &)'), { status: 400 });
+  }
   if (password.length < 8) {
     throw Object.assign(new Error('La contraseña debe tener al menos 8 caracteres'), { status: 400 });
   }
