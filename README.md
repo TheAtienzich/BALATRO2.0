@@ -31,7 +31,7 @@ Una **ronda** son los 4 turnos, uno por cada jugador. Cuando la baraja se agota,
 Desde la raíz del proyecto:
 
 ```powershell
-npm install express mongoose bcryptjs jsonwebtoken
+npm install
 ```
 
 > `node_modules` no se sube a GitHub, por lo que es necesario instalar las dependencias en cada equipo.
@@ -67,6 +67,18 @@ Servidor en http://localhost:3000
 | Contraseña | `12345678`          |
 
 Tras iniciar sesión correctamente, se redirige a `/menu.html`.
+
+### 5. Jugar en multijugador (4 jugadores)
+
+1. Con el servidor arrancado, pulsa **Jugar** en el menú (o abre `http://localhost:3000/src/pages/partida.html`).
+2. Un jugador pulsa **Crear sala** y comparte el código de 4 letras.
+3. Los otros 3 escriben el código y pulsan **Unirse**. Desde otros ordenadores de la misma red se entra con la IP del servidor, por ejemplo `http://192.168.1.20:3000`.
+4. El anfitrión pulsa **Empezar**. Para probar solo, **Rellenar con bots** completa la sala.
+
+- El servidor decide toda la partida (`server/game/partida.js`); el navegador solo envía acciones.
+- Cada turno dura 60 s; si se agota o el jugador se desconecta, el servidor juega por él.
+- Al recargar la página se vuelve a la misma silla.
+- La partida no necesita MongoDB; el login sí.
 
 ---
 

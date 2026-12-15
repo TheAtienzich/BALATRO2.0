@@ -17,6 +17,33 @@
     <div id="cargaTxt">Barajando el mazo…</div>   <!-- mensaje que cambia -->
   </div>
 
+  <!-- ============ 1b. SALA DE ESPERA (MULTIJUGADOR) ============ -->
+  <!-- Crear o unirse a una sala de 4 con un código; el creador empieza la partida -->
+  <div id="sala">
+    <div class="sala-caja">
+      <h1>Sala de juego</h1>
+      <div id="salaEntrar">
+        <label>Tu nombre <input id="sNombre" maxlength="16" placeholder="Jugador"></label>
+        <button class="btn go" id="bCrear">Crear sala</button>
+        <div class="sala-unirse">
+          <input id="sCodigo" maxlength="4" placeholder="CÓDIGO">
+          <button class="btn" id="bUnirse">Unirse</button>
+        </div>
+      </div>
+      <div id="salaDentro" hidden>
+        <p>Comparte este código: <b id="sCod" class="gold"></b></p>
+        <ol id="sLista"></ol>
+        <p id="sEspera"></p>
+        <div class="sala-acts">
+          <button class="btn" id="bBots" hidden>Rellenar con bots</button>
+          <button class="btn go" id="bEmpezar" hidden>Empezar</button>
+          <button class="btn" id="bSalir">Salir</button>
+        </div>
+      </div>
+      <a href="menu.html" class="sala-volver">Volver al menú</a>
+    </div>
+  </div>
+
   <!-- ============ 2. BARRA SUPERIOR (HUD) ============ -->
   <header class="hud">
     <div>
@@ -82,9 +109,12 @@
   <div class="toast" id="toast"></div>
   <div class="end" id="end">
     <h1 id="endT"></h1>
-    <button class="btn go" onclick="location.reload()">Jugar otra vez</button>
+    <p id="endTxt"></p>
+    <button class="btn go" id="bOtra">Volver a la sala</button>
   </div>
 
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/server/game/reglas.js"></script>
   <script src="../js/partida.js"></script>
 </body>
 </html>

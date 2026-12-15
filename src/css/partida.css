@@ -1794,3 +1794,22 @@ body.shopOn .shop{transform:none}body.shopOn .veil{opacity:1;visibility:visible}
 .pk{grid-template-columns:34px 1fr auto}
 .pk b{width:32px;height:32px;overflow:hidden}
 .pk b img{width:140%;height:140%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+
+/* Sala de espera multijugador */
+#sala [hidden]{display:none!important}
+#sala{position:fixed;inset:0;z-index:40;background:var(--bg);display:grid;place-items:center;padding:20px}
+#sala.off{display:none}
+.sala-caja{width:min(420px,100%);background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.sala-caja h1{color:var(--title);font-size:24px}
+#salaEntrar{display:flex;flex-direction:column;gap:12px}
+#salaEntrar label{display:flex;flex-direction:column;gap:6px;text-align:left;font-size:13px;color:var(--mut)}
+.sala-caja input{background:var(--ctl);color:var(--txt);border:1px solid var(--bd);border-radius:8px;padding:9px 11px;font:inherit}
+.sala-unirse{display:flex;gap:8px}.sala-unirse input{flex:1;text-transform:uppercase;letter-spacing:3px}
+#sCod{font-size:26px;letter-spacing:6px}
+#sLista{list-style:none;display:flex;flex-direction:column;gap:6px}
+#sLista li{background:var(--ctl);border-radius:8px;padding:8px;font-size:14px}
+#sLista li.vacio{opacity:.4}
+#sEspera{color:var(--mut);font-size:13px}
+.sala-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.sala-volver{color:var(--mut);font-size:12px}
+.rv.off h3::after{content:" · desconectado";color:var(--mut);font-weight:400}
