@@ -101,7 +101,9 @@ module.exports = function iniciarSockets(httpServer) {
 
     socket.on('buscar', async ({ equipo } = {}) => {
       if (!libre()) return;
+      const intento = socket.data.busqueda = {};
       const eq = await equipoValido(equipo); if (!eq || !libre() || !socket.connected) return;
+      if (socket.data.busqueda !== intento) return; // canceló mientras se cargaba el equipo
       cola.push({ socket, equipo: eq });
       if (cola.length >= 4) {
         const s = nuevaSala(true);
@@ -111,7 +113,7 @@ module.exports = function iniciarSockets(httpServer) {
       } else emitirCola();
     });
 
-    socket.on('cancelar-busqueda', () => salirDeCola(socket));
+    socket.on('cancelar-busqueda', () => { socket.data.busqueda = null; salirDeCola(socket); });
 
     socket.on('crear-sala', async ({ equipo } = {}) => {
       if (!libre()) return;
