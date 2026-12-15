@@ -1,8 +1,10 @@
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const User = require('./user.model');
 
-const JWT_SECRET = process.env.JWT_SECRET || ' ';
+// Sin JWT_SECRET en el entorno se genera uno aleatorio al arrancar (las sesiones caducan al reiniciar).
+const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 
 async function login(email, password) {
   const user = await User.findOne({ email });
@@ -11,7 +13,7 @@ async function login(email, password) {
   const ok = await bcrypt.compare(password || '', user.passwordHash);
   if (!ok) return null;
 
-  return jwt.sign({ sub: user._id, email: user.email }, JWT_SECRET, { expiresIn: '2h' });
+  return jwt.sign({ sub: user._id, email: user.email, name: user.name }, JWT_SECRET, { expiresIn: '12h' });
 }
 
 async function register({ name, email, password }) {
@@ -30,4 +32,9 @@ async function register({ name, email, password }) {
   return { id: user._id, name: user.name, email: user.email };
 }
 
-module.exports = { login, register };
+// Devuelve el contenido del token o null si no es válido o ha caducado.
+function verificar(token) {
+  try { return jwt.verify(token, JWT_SECRET); } catch (e) { return null; }
+}
+
+module.exports = { login, register, verificar };

@@ -5,7 +5,9 @@ const {TIPOS,TC,POOL,evaluate}=Reglas;
 const SU=['♠','♥','♦','♣'], RK={11:'J',12:'Q',13:'K',14:'A'};
 const SESION='balatro-sala';
 
-const socket=io();
+const socket=io({auth:{token:Sesion.token}});
+// Si el servidor no acepta la sesión (caducada o de otro arranque), vuelta al login.
+socket.on('connect_error',e=>{if(e.message==='sin-sesion')Sesion.salir()});
 let S=null;              // último estado recibido del servidor
 let sel=new Set();       // cartas seleccionadas (solo en el cliente)
 let manoVista='';        // para saber cuándo ha cambiado la mano
@@ -156,8 +158,9 @@ $('#sell').addEventListener('click',e=>{
 
 /* ---------- sala de espera ---------- */
 let equipo=POOL;
-$('#sNombre').value=localStorage.getItem('balatro-nombre')||'';
-const nombre=()=>{const n=$('#sNombre').value.trim();localStorage.setItem('balatro-nombre',n);return n};
+// El nombre sale de la cuenta con la que se ha iniciado sesión.
+$('#sNombre').value=Sesion.nombre;$('#sNombre').readOnly=true;
+const nombre=()=>Sesion.nombre;
 $('#bCrear').onclick=()=>socket.emit('crear-sala',{nombre:nombre(),equipo});
 $('#bUnirse').onclick=()=>socket.emit('unirse-sala',{codigo:$('#sCodigo').value,nombre:nombre(),equipo});
 $('#bBots').onclick=()=>socket.emit('rellenar-bots');

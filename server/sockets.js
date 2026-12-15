@@ -3,6 +3,7 @@
 const crypto = require('crypto');
 const { Server } = require('socket.io');
 const { Partida } = require('./game/partida');
+const { verificar } = require('./models/auth');
 
 const salas = new Map(); // codigo -> { codigo, host, jugadores: [{id, nombre, equipo, bot, socket}], partida }
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -17,6 +18,14 @@ const limpiarNombre = (n) => String(n || '').trim().slice(0, 16) || 'Jugador';
 
 module.exports = function iniciarSockets(httpServer) {
   const io = new Server(httpServer);
+
+  // Solo se puede jugar con la sesión iniciada: el nombre sale de la cuenta, no del cliente.
+  io.use((socket, next) => {
+    const datos = verificar(socket.handshake.auth && socket.handshake.auth.token);
+    if (!datos) return next(new Error('sin-sesion'));
+    socket.data.nombre = datos.name || String(datos.email).split('@')[0];
+    next();
+  });
 
   const vistaSala = (s) => ({
     codigo: s.codigo,
@@ -49,7 +58,7 @@ module.exports = function iniciarSockets(httpServer) {
     function entrar(s, nombre, equipo) {
       if (s.partida) return socket.emit('aviso', 'La partida ya ha empezado');
       if (s.jugadores.length >= 4) return socket.emit('aviso', 'La sala está llena');
-      yo = { id: crypto.randomUUID(), nombre: limpiarNombre(nombre), equipo, bot: false, socket: socket.id };
+      yo = { id: crypto.randomUUID(), nombre: limpiarNombre(socket.data.nombre || nombre), equipo, bot: false, socket: socket.id };
       s.jugadores.push(yo);
       sala = s;
       socket.join(s.codigo);

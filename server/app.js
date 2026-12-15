@@ -12,12 +12,11 @@ app.use(express.json());
 // API
 app.use('/api/auth', require('./routes/auth'));
 
-// Frontend: solo se sirve la carpeta frontend
-app.use(express.static(path.join(__dirname, '..')));
-
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, '..', 'index.html'));
-});
+// Frontend: solo lo que necesita la web (nunca server/, .env ni seed.js)
+const raiz = path.join(__dirname, '..');
+app.use('/src', express.static(path.join(raiz, 'src')));
+app.get('/server/game/reglas.js', (req, res) => res.sendFile(path.join(__dirname, 'game', 'reglas.js')));
+app.get(['/', '/index.html'], (req, res) => res.sendFile(path.join(raiz, 'index.html')));
 
 const server = http.createServer(app);
 iniciarSockets(server);
@@ -28,6 +27,6 @@ server.listen(PORT, () => {
   console.log(`Abre: http://localhost:${PORT}/index.html`);
 });
 
-mongoose.connect('mongodb://127.0.0.1:27017/balatro')
+mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/balatro')
   .then(() => console.log('MongoDB conectado'))
   .catch((err) => console.error('No se pudo conectar a MongoDB (el login no funcionará):', err.message));
