@@ -12,15 +12,13 @@ function crearPokemon(p) {
 }
 
 // El cliente manda su equipo; aquí se valida para que no pueda inventarse Pokémon imposibles.
+// Hacen falta exactamente 5 Pokémon distintos; si no, devuelve null.
 function validarEquipo(equipo) {
-  const ok = (Array.isArray(equipo) ? equipo : [])
-    .filter((p) => Array.isArray(p) && typeof p[0] === 'string' && R.TABLA[p[1]] && Number.isInteger(p[3]))
-    .slice(0, 5)
-    .map((p) => [p[0].slice(0, 20), p[1], Math.max(60, Math.min(300, Math.round(+p[2] || 60))), p[3]]);
-  for (const p of R.POOL) {
-    if (ok.length >= 5) break;
-    if (!ok.some((e) => e[0] === p[0])) ok.push(p);
-  }
+  if (!Array.isArray(equipo) || equipo.length !== 5) return null;
+  const ok = equipo
+    .filter((p) => Array.isArray(p) && typeof p[0] === 'string' && p[0].trim() && R.TABLA[p[1]] && Number.isInteger(p[3]) && p[3] > 0)
+    .map((p) => [p[0].trim().slice(0, 20), p[1], Math.max(60, Math.min(300, Math.round(+p[2] || 60))), p[3]]);
+  if (ok.length !== 5 || new Set(ok.map((p) => p[3])).size !== 5) return null;
   return ok;
 }
 
@@ -29,7 +27,7 @@ class Partida {
     // jugadores: [{ id, nombre, equipo, bot }]
     this.P = jugadores.map((j, i) => ({
       id: j.id, i, n: j.nombre, bot: !!j.bot, conectado: !j.bot,
-      money: 2, team: validarEquipo(j.equipo).map(crearPokemon),
+      money: 2, team: (validarEquipo(j.equipo) || R.POOL).map(crearPokemon),
       jk: [], out: false, sel: 0, second: true, upgN: 0, kos: 0,
       hand: [], disc: 0, ofertas: [],
     }));

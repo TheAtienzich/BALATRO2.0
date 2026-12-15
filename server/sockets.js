@@ -1,11 +1,15 @@
-// Salas de 4 jugadores con socket.io. Cada sala tiene un código de 4 letras.
-// El creador la empieza cuando hay 4 jugadores (o rellena con bots para probar).
+// Emparejamiento con socket.io. Tres formas de jugar:
+//  - Contra bots: tú y 3 bots, empieza al momento.
+//  - Buscar jugadores: cola pública; cuando hay 4 personas se crea la partida.
+//  - Sala privada: código de 4 letras para jugar con amigos (el anfitrión puede rellenar con bots).
 const crypto = require('crypto');
 const { Server } = require('socket.io');
-const { Partida } = require('./game/partida');
+const { Partida, validarEquipo } = require('./game/partida');
 const { verificar } = require('./models/auth');
 
-const salas = new Map(); // codigo -> { codigo, host, jugadores: [{id, nombre, equipo, bot, socket}], partida }
+const salas = new Map();
+const cola = []; // sockets buscando partida pública
+// salas: // codigo -> { codigo, host, jugadores: [{id, nombre, equipo, bot, socket}], partida }
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 function nuevoCodigo() {
@@ -43,6 +47,30 @@ module.exports = function iniciarSockets(httpServer) {
     }
   }
 
+  function nuevaSala(publica) {
+    const s = { codigo: nuevoCodigo(), host: null, publica, jugadores: [], partida: null };
+    salas.set(s.codigo, s);
+    return s;
+  }
+
+  const bot = (n) => ({ id: crypto.randomUUID(), nombre: `Bot_${n}`, equipo: null, bot: true, socket: null });
+
+  // Mete un socket en una sala con su equipo ya validado.
+  function meter(socket, s, equipo) {
+    const yo = { id: crypto.randomUUID(), nombre: limpiarNombre(socket.data.nombre), equipo, bot: false, socket: socket.id };
+    s.jugadores.push(yo);
+    socket.data.sala = s; socket.data.yo = yo;
+    socket.join(s.codigo);
+    socket.emit('identidad', { codigo: s.codigo, id: yo.id });
+    return yo;
+  }
+
+  function emitirCola() { cola.forEach((x) => x.socket.emit('cola', { n: cola.length })); }
+  function salirDeCola(socket) {
+    const i = cola.findIndex((x) => x.socket === socket);
+    if (i >= 0) { cola.splice(i, 1); emitirCola(); }
+  }
+
   function empezar(s) {
     s.partida = new Partida(s.jugadores, {
       onCambio: () => emitirEstado(s),
@@ -53,41 +81,61 @@ module.exports = function iniciarSockets(httpServer) {
   }
 
   io.on('connection', (socket) => {
-    let sala = null, yo = null;
-
-    function entrar(s, nombre, equipo) {
-      if (s.partida) return socket.emit('aviso', 'La partida ya ha empezado');
-      if (s.jugadores.length >= 4) return socket.emit('aviso', 'La sala está llena');
-      yo = { id: crypto.randomUUID(), nombre: limpiarNombre(socket.data.nombre || nombre), equipo, bot: false, socket: socket.id };
-      s.jugadores.push(yo);
-      sala = s;
-      socket.join(s.codigo);
-      socket.emit('identidad', { codigo: s.codigo, id: yo.id });
-      emitirSala(s);
+    const libre = () => !socket.data.sala && !cola.some((x) => x.socket === socket);
+    function equipoValido(equipo) {
+      const eq = validarEquipo(equipo);
+      if (!eq) socket.emit('aviso', 'Necesitas 5 Pokémon distintos equipados en el armario');
+      return eq;
     }
 
-    socket.on('crear-sala', ({ nombre, equipo } = {}) => {
-      if (sala) return;
-      const s = { codigo: nuevoCodigo(), host: null, jugadores: [], partida: null };
-      salas.set(s.codigo, s);
-      entrar(s, nombre, equipo);
-      s.host = yo.id;
+    socket.on('jugar-bots', ({ equipo } = {}) => {
+      if (!libre()) return;
+      const eq = equipoValido(equipo); if (!eq) return;
+      const s = nuevaSala(false);
+      s.host = meter(socket, s, eq).id;
+      s.jugadores.push(bot(1), bot(2), bot(3));
+      empezar(s);
+    });
+
+    socket.on('buscar', ({ equipo } = {}) => {
+      if (!libre()) return;
+      const eq = equipoValido(equipo); if (!eq) return;
+      cola.push({ socket, equipo: eq });
+      if (cola.length >= 4) {
+        const s = nuevaSala(true);
+        cola.splice(0, 4).forEach((x) => meter(x.socket, s, x.equipo));
+        emitirCola();
+        empezar(s);
+      } else emitirCola();
+    });
+
+    socket.on('cancelar-busqueda', () => salirDeCola(socket));
+
+    socket.on('crear-sala', ({ equipo } = {}) => {
+      if (!libre()) return;
+      const eq = equipoValido(equipo); if (!eq) return;
+      const s = nuevaSala(false);
+      s.host = meter(socket, s, eq).id;
       emitirSala(s);
     });
 
-    socket.on('unirse-sala', ({ codigo, nombre, equipo } = {}) => {
-      if (sala) return;
+    socket.on('unirse-sala', ({ codigo, equipo } = {}) => {
+      if (!libre()) return;
       const s = salas.get(String(codigo || '').toUpperCase().trim());
-      if (!s) return socket.emit('aviso', 'No existe ninguna sala con ese código');
-      entrar(s, nombre, equipo);
+      if (!s || s.publica) return socket.emit('aviso', 'No existe ninguna sala con ese código');
+      if (s.partida) return socket.emit('aviso', 'La partida ya ha empezado');
+      if (s.jugadores.length >= 4) return socket.emit('aviso', 'La sala está llena');
+      const eq = equipoValido(equipo); if (!eq) return;
+      meter(socket, s, eq);
+      emitirSala(s);
     });
 
     // Vuelve a la misma silla tras recargar la página o perder la conexión.
     socket.on('reconectar', ({ codigo, id } = {}) => {
       const s = salas.get(codigo);
       const j = s && s.jugadores.find((x) => x.id === id && !x.bot);
-      if (!j) return socket.emit('sin-sala');
-      j.socket = socket.id; sala = s; yo = j;
+      if (!j || !libre()) return socket.emit('sin-sala');
+      j.socket = socket.id; socket.data.sala = s; socket.data.yo = j;
       socket.join(s.codigo);
       socket.emit('identidad', { codigo: s.codigo, id: j.id });
       emitirSala(s);
@@ -95,24 +143,25 @@ module.exports = function iniciarSockets(httpServer) {
     });
 
     socket.on('rellenar-bots', () => {
-      if (!sala || sala.partida || sala.host !== yo.id) return;
+      const s = socket.data.sala, yo = socket.data.yo;
+      if (!s || s.partida || s.host !== yo.id) return;
       let n = 1;
-      while (sala.jugadores.length < 4) {
-        sala.jugadores.push({ id: crypto.randomUUID(), nombre: `Bot_${n++}`, equipo: [], bot: true, socket: null });
-      }
-      emitirSala(sala);
+      while (s.jugadores.length < 4) s.jugadores.push(bot(n++));
+      emitirSala(s);
     });
 
     socket.on('empezar', () => {
-      if (!sala || sala.partida || sala.host !== yo.id) return;
-      if (sala.jugadores.length !== 4) return socket.emit('aviso', 'Hacen falta 4 jugadores');
-      empezar(sala);
+      const s = socket.data.sala, yo = socket.data.yo;
+      if (!s || s.partida || s.host !== yo.id) return;
+      if (s.jugadores.length !== 4) return socket.emit('aviso', 'Hacen falta 4 jugadores');
+      empezar(s);
     });
 
     socket.on('accion', ({ tipo, datos } = {}) => {
-      if (!sala || !sala.partida) return;
+      const s = socket.data.sala;
+      if (!s || !s.partida) return;
       try {
-        const err = sala.partida.accion(yo.id, String(tipo), datos || {});
+        const err = s.partida.accion(socket.data.yo.id, String(tipo), datos || {});
         if (err) socket.emit('aviso', err);
       } catch (e) {
         console.error('Error en acción', tipo, e);
@@ -124,11 +173,16 @@ module.exports = function iniciarSockets(httpServer) {
     socket.on('disconnect', () => salir(true));
 
     function salir(desconexion) {
-      if (!sala || !yo) return;
-      const s = sala;
+      salirDeCola(socket);
+      const s = socket.data.sala, yo = socket.data.yo;
+      if (!s || !yo) return;
       if (s.partida) {
         // En partida la silla se guarda para poder reconectar; mientras, juega solo.
         if (yo.socket === socket.id) { yo.socket = null; s.partida.setConectado(yo.id, false); }
+        // Si en 2 minutos no vuelve nadie, se cierra para no dejarla jugando sola.
+        setTimeout(() => {
+          if (salas.get(s.codigo) === s && !s.jugadores.some((j) => j.socket)) { s.partida.cerrar(); salas.delete(s.codigo); }
+        }, 2 * 60 * 1000);
       } else {
         s.jugadores = s.jugadores.filter((j) => j !== yo);
         if (!s.jugadores.some((j) => !j.bot)) salas.delete(s.codigo);
@@ -138,7 +192,7 @@ module.exports = function iniciarSockets(httpServer) {
         }
       }
       if (!desconexion) socket.leave(s.codigo);
-      sala = null; yo = null;
+      socket.data.sala = null; socket.data.yo = null;
     }
   });
 

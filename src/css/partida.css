@@ -1813,3 +1813,14 @@ body.shopOn .shop{transform:none}body.shopOn .veil{opacity:1;visibility:visible}
 .sala-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .sala-volver{color:var(--mut);font-size:12px}
 .rv.off h3::after{content:" · desconectado";color:var(--mut);font-weight:400}
+.sala-nombre{color:var(--mut);font-size:13px}.sala-nombre b{color:var(--txt)}
+.sala-equipo{display:flex;justify-content:center;gap:6px}
+.sala-equipo img{width:52px;height:52px;image-rendering:pixelated;background:var(--ctl);border-radius:50%;border:2px solid var(--c,var(--bd))}
+.sala-equipo .hueco{width:52px;height:52px;border-radius:50%;border:2px dashed var(--bd)}
+.sala-aviso{background:#3a1d1d;border:1px solid var(--red);border-radius:8px;padding:10px;font-size:13px}
+.sala-aviso a{color:var(--gold);font-weight:700}
+.g-btn.modo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;text-align:left}
+.g-btn.modo b{font-size:15px}.g-btn.modo small{color:var(--mut);font-weight:400}
+#salaBuscando{display:flex;flex-direction:column;align-items:center;gap:12px}
+.spinner{width:36px;height:36px;border:4px solid var(--bd);border-top-color:var(--gold);border-radius:50%;animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}

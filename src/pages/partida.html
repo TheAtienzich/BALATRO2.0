@@ -18,19 +18,31 @@
     <div id="cargaTxt">Barajando el mazo…</div>   <!-- mensaje que cambia -->
   </div>
 
-  <!-- ============ 1b. SALA DE ESPERA (MULTIJUGADOR) ============ -->
-  <!-- Crear o unirse a una sala de 4 con un código; el creador empieza la partida -->
+  <!-- ============ 1b. EMPAREJAMIENTO ============ -->
+  <!-- Contra bots, buscar jugadores (cola pública) o sala privada con código -->
   <div id="sala">
     <div class="sala-caja">
-      <h1>Sala de juego</h1>
+      <h1>Jugar</h1>
+      <p class="sala-nombre">Jugando como <b id="sNombre"></b></p>
+      <div class="sala-equipo" id="sEquipo"></div>
+      <p class="sala-aviso" id="sAviso" hidden></p>
+
       <div id="salaEntrar">
-        <label>Tu nombre <input id="sNombre" maxlength="16" placeholder="Jugador"></label>
-        <button class="g-btn g-go" id="bCrear">Crear sala</button>
+        <button class="g-btn modo" id="bModoBots"><b>Contra bots</b><small>Tú y 3 bots, empieza al momento</small></button>
+        <button class="g-btn modo" id="bModoBuscar"><b>Buscar jugadores</b><small>Partida con 3 personas al azar</small></button>
+        <button class="g-btn modo" id="bCrear"><b>Crear sala privada</b><small>Invita a tus amigos con un código</small></button>
         <div class="sala-unirse">
           <input id="sCodigo" maxlength="4" placeholder="CÓDIGO">
           <button class="g-btn" id="bUnirse">Unirse</button>
         </div>
       </div>
+
+      <div id="salaBuscando" hidden>
+        <div class="spinner"></div>
+        <p>Buscando jugadores… <b id="sCola">1</b>/4</p>
+        <button class="g-btn" id="bCancelar">Cancelar</button>
+      </div>
+
       <div id="salaDentro" hidden>
         <p>Comparte este código: <b id="sCod" class="gold"></b></p>
         <ol id="sLista"></ol>
