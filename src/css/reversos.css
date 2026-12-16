@@ -3,7 +3,9 @@
    sobre .deck-card-preview (tienda/armario) o .deck (mazo de la partida). */
 [data-rev] { position: relative; overflow: hidden; }
 [data-rev]::before { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); line-height: 1; pointer-events: none; }
-.deck[data-rev] > *, .deck[data-rev] { z-index: 0; }
+/* En la partida el mazo sigue en su sitio y el número de cartas se lee sobre cualquier dibujo */
+.deck[data-rev] { position: absolute; box-shadow: 3px 3px 0 #0007, 6px 6px 0 #0005; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000; }
+.deck[data-rev]::before { content: none !important; }
 
 [data-rev="pokeball"] {
   background:
@@ -27,7 +29,6 @@
 /* Energías: fondo del color del tipo con el símbolo en un círculo blanco */
 [data-rev^="energia-"] { --e: #888; background: radial-gradient(circle at 50% 50%, #fff 0 24%, var(--e) 25% 29%, transparent 30%), repeating-radial-gradient(circle at 50% 50%, var(--e) 0 8px, color-mix(in srgb, var(--e) 75%, #000) 8px 16px) !important; }
 [data-rev^="energia-"]::before { font-size: 2.1em; }
-.deck[data-rev^="energia-"]::before { font-size: 18px; opacity: .55; }
 [data-rev="energia-fuego"]     { --e: #e8541c; } [data-rev="energia-fuego"]::before     { content: '🔥'; }
 [data-rev="energia-agua"]      { --e: #2a8bd8; } [data-rev="energia-agua"]::before      { content: '💧'; }
 [data-rev="energia-planta"]    { --e: #3fa34d; } [data-rev="energia-planta"]::before    { content: '🍃'; }
