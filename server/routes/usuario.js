@@ -172,7 +172,13 @@ router.post('/tienda/:id/comprar', async (req, res) => {
   u.fichas -= a.precio;
   if (a.tipo === 'baraja') u.barajas = [...u.barajas, a.baraja];
   else u.coleccion = [...new Set([...u.coleccion, ...a.pokemon])];
-  await u.save();
+  try {
+    await u.save();
+  } catch (e) {
+    // Otra compra de la misma cuenta se guardó a la vez: esta no se cobra.
+    if (e.name === 'VersionError') return err(res, 409, 'Había otra compra en curso. Inténtalo de nuevo.');
+    throw e;
+  }
   res.json(vista(u));
 });
 

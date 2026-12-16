@@ -47,6 +47,7 @@
     var el = document.createElement('article');
     el.className = 'item-card' + (a.tuyo ? ' comprado' : '') + (a.oferta ? ' en-oferta' : '');
     var desc = a.descripcion || (a.tipo === 'pack' ? a.pokemon.map(function (p) { return p.nombre; }).join(', ') : '');
+    if (a.tipo === 'divisas') desc = '+' + fmt(a.fichas) + ' fichas' + (a.descripcion ? ' · ' + a.descripcion : '');
     el.innerHTML = etiquetaHTML(a) + imagenHTML(a) +
       '<h3 class="item-name">' + esc(a.nombre) + '</h3>' +
       (desc ? '<p class="lobby-message" style="margin-bottom:10px;font-size:.75rem">' + esc(desc) + '</p>' : '') +
