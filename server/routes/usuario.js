@@ -3,6 +3,8 @@
 const { Router } = require('express');
 const mongoose = require('mongoose');
 const User = require('../models/user.model');
+const Articulo = require('../models/articulo.model');
+const INICIAL = require('../game/tienda-inicial');
 const { verificar } = require('../models/auth');
 const { obtener } = require('../game/pokedex');
 const P = require('../game/progreso');
@@ -46,6 +48,9 @@ function vista(u) {
     racha: u.racha,
     mejorRacha: u.mejorRacha,
     marcos: P.MARCOS.map((m) => ({ ...m, desbloqueado: m.nivel <= nv })),
+    barajas: u.barajas,
+    baraja: u.baraja,
+    admin: u.esAdmin(),
   };
 }
 
@@ -88,25 +93,131 @@ router.put('/yo/marco', async (req, res) => {
   res.json(vista(req.user));
 });
 
-// Catálogo de la tienda con datos de cada Pokémon y si ya lo tienes.
-router.get('/tienda/pokemon', async (req, res) => {
-  const lista = await Promise.all(P.CATALOGO.map(async (c) => {
-    const p = await obtener(c.id);
-    return p && { id: c.id, precio: c.precio, nombre: p[0], tipo: p[1], vida: p[2], pokeapiId: p[3], legendario: !!p[4], tuyo: req.user.coleccion.includes(c.id) };
-  }));
-  res.json({ fichas: req.user.fichas, pokemon: lista.filter(Boolean) });
+router.put('/yo/baraja', async (req, res) => {
+  const id = req.body && req.body.baraja;
+  if (!req.user.barajas.includes(id)) return err(res, 400, 'No tienes esa baraja');
+  req.user.baraja = id;
+  await req.user.save();
+  res.json(vista(req.user));
 });
 
-router.post('/tienda/pokemon/:id', async (req, res) => {
-  const c = P.CATALOGO.find((x) => x.id === req.params.id);
+/* ---------- Tiendas ---------- */
+
+// La primera vez se rellena con los artículos de ejemplo.
+let sembrado = null;
+function sembrar() {
+  if (!sembrado) sembrado = Articulo.countDocuments().then((n) => (n ? null : Articulo.insertMany(INICIAL)));
+  return sembrado;
+}
+
+// Datos que ve el jugador de cada artículo: Pokémon incluidos y si ya lo tiene.
+async function vistaArticulo(a, u) {
+  const o = {
+    id: String(a._id), tipo: a.tipo, nombre: a.nombre, descripcion: a.descripcion, etiqueta: a.etiqueta,
+    precio: a.precio, precioAntes: a.precioAntes, oferta: a.precioAntes > a.precio, fichas: a.fichas,
+    color: a.color, baraja: a.baraja,
+  };
+  if (a.pokemon.length) {
+    o.pokemon = (await Promise.all(a.pokemon.map(async (id) => {
+      const p = await obtener(id);
+      return p && { id, nombre: p[0], tipo: p[1], vida: p[2], pokeapiId: p[3], legendario: !!p[4], tuyo: u.coleccion.includes(id) };
+    }))).filter(Boolean);
+    o.tuyo = o.pokemon.every((p) => p.tuyo);
+  }
+  if (a.tipo === 'baraja') o.tuyo = u.barajas.includes(a.baraja);
+  return o;
+}
+
+// GET /api/tienda?tipo=pokemon,pack → artículos activos de esos tipos
+router.get('/tienda', async (req, res) => {
+  await sembrar();
+  const tipos = String(req.query.tipo || 'pokemon,pack,baraja,divisas').split(',');
+  const filtro = { tipo: { $in: tipos } };
+  if (req.query.todos !== '1') filtro.activo = true; // el armario también necesita los retirados
+  const lista = await Articulo.find(filtro).sort({ tipo: 1, precio: 1 });
+  res.json({ fichas: req.user.fichas, admin: req.user.esAdmin(), articulos: await Promise.all(lista.map((a) => vistaArticulo(a, req.user))) });
+});
+
+// Tu colección completa con datos (para enseñar los gratis como "en propiedad" en la tienda).
+router.get('/coleccion', async (req, res) => {
+  const lista = await Promise.all(req.user.coleccion.map(async (id) => {
+    const p = await obtener(id);
+    return p && { id, nombre: p[0], tipo: p[1], vida: p[2], pokeapiId: p[3], legendario: !!p[4] };
+  }));
+  res.json(lista.filter(Boolean));
+});
+
+router.post('/tienda/:id/comprar', async (req, res) => {
+  let a;
+  try { a = await Articulo.findById(req.params.id); } catch (e) { a = null; }
   const u = req.user;
-  if (!c) return err(res, 404, 'Ese Pokémon no está a la venta');
-  if (u.coleccion.includes(c.id)) return err(res, 409, 'Ya lo tienes en tu colección');
-  if (u.fichas < c.precio) return err(res, 400, `Te faltan ${c.precio - u.fichas} fichas`);
-  u.fichas -= c.precio;
-  u.coleccion = [...u.coleccion, c.id];
+  if (!a || !a.activo) return err(res, 404, 'Ese artículo ya no está a la venta');
+
+  // Monedas: no hay pasarela de pago; el administrador las recibe gratis para probar.
+  if (a.tipo === 'divisas') {
+    if (!u.esAdmin()) return err(res, 402, 'El pago con dinero real aún no está disponible');
+    u.fichas += a.fichas;
+    await u.save();
+    return res.json(vista(u));
+  }
+
+  if (a.tipo === 'baraja') {
+    if (u.barajas.includes(a.baraja)) return err(res, 409, 'Ya tienes esta baraja');
+  } else {
+    const nuevos = a.pokemon.filter((p) => !u.coleccion.includes(p));
+    if (!nuevos.length) return err(res, 409, 'Ya tienes ' + (a.tipo === 'pack' ? 'todos los Pokémon del pack' : 'este Pokémon'));
+  }
+  if (u.fichas < a.precio) return err(res, 400, `Te faltan ${a.precio - u.fichas} fichas`);
+
+  u.fichas -= a.precio;
+  if (a.tipo === 'baraja') u.barajas = [...u.barajas, a.baraja];
+  else u.coleccion = [...new Set([...u.coleccion, ...a.pokemon])];
   await u.save();
   res.json(vista(u));
+});
+
+/* ---------- Administración de la tienda ---------- */
+
+function soloAdmin(req, res, next) {
+  if (!req.user.esAdmin()) return err(res, 403, 'Solo para administradores');
+  next();
+}
+
+const slug = (t) => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
+const num = (v) => Math.max(0, Math.round((+v || 0) * 100) / 100);
+
+router.post('/admin/articulos', soloAdmin, async (req, res) => {
+  const b = req.body || {};
+  const tipo = b.tipo;
+  const a = {
+    tipo, nombre: String(b.nombre || '').trim().slice(0, 40), descripcion: String(b.descripcion || '').slice(0, 120),
+    etiqueta: String(b.etiqueta || '').slice(0, 24), precio: num(b.precio), precioAntes: num(b.precioAntes),
+  };
+  if (/[<>]/.test(a.nombre + a.descripcion + a.etiqueta)) return err(res, 400, 'Los textos no pueden llevar < ni >');
+  if (tipo === 'pokemon' || tipo === 'pack') {
+    const ids = (Array.isArray(b.pokemon) ? b.pokemon : [b.pokemon]).map((x) => String(x || '').toLowerCase().trim()).filter(Boolean);
+    if (tipo === 'pokemon' && ids.length !== 1) return err(res, 400, 'Indica un Pokémon');
+    if (tipo === 'pack' && (ids.length < 2 || ids.length > 6)) return err(res, 400, 'Un pack lleva entre 2 y 6 Pokémon');
+    const datos = await Promise.all(ids.map(obtener));
+    const malo = ids.find((id, i) => !datos[i]);
+    if (malo) return err(res, 400, `No existe el Pokémon "${malo}" en la PokéAPI`);
+    a.pokemon = ids;
+    if (!a.nombre) a.nombre = tipo === 'pokemon' ? datos[0][0] : datos.map((d) => d[0]).join(', ');
+  } else if (tipo === 'baraja') {
+    if (!/^#[0-9a-f]{6}$/i.test(b.color || '')) return err(res, 400, 'Elige un color para el reverso');
+    a.color = b.color; a.baraja = slug(a.nombre) || 'baraja-' + Date.now();
+  } else if (tipo === 'divisas') {
+    a.fichas = Math.round(+b.fichas || 0);
+    if (a.fichas < 1) return err(res, 400, 'Indica cuántas fichas da el paquete');
+  } else return err(res, 400, 'Tipo de artículo no válido');
+  if (!a.nombre) return err(res, 400, 'Ponle un nombre');
+  const creado = await Articulo.create(a);
+  res.status(201).json(await vistaArticulo(creado, req.user));
+});
+
+router.delete('/admin/articulos/:id', soloAdmin, async (req, res) => {
+  try { await Articulo.findByIdAndUpdate(req.params.id, { activo: false }); } catch (e) { return err(res, 404, 'No existe'); }
+  res.json({ ok: true });
 });
 
 module.exports = router;

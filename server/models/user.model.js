@@ -18,6 +18,9 @@ const userSchema = new mongoose.Schema({
   fichas: { type: Number, default: FICHAS_INICIALES, min: 0 },
   coleccion: { type: [String], default: () => [...GRATIS] },
   equipo: { type: [String], default: () => [...GRATIS] },
+  barajas: { type: [String], default: () => ['roja'] },
+  baraja: { type: String, default: 'roja' },
+  rol: { type: String, enum: ['jugador', 'admin'], default: 'jugador' },
 
   // Progreso
   xp: { type: Number, default: 0 },
@@ -30,7 +33,14 @@ const userSchema = new mongoose.Schema({
 // Cuentas creadas antes de la v0.5 no tienen estos campos en la base de datos: Mongoose
 // rellena los valores por defecto al leer, pero al guardar solo escribe lo modificado
 // (un push sobre 'coleccion' borraría los 5 iniciales). Aquí se escriben completos una vez.
-const CAMPOS_V05 = ['perfil', 'marco', 'fichas', 'coleccion', 'equipo', 'xp', 'partidas', 'victorias', 'racha', 'mejorRacha'];
+const CAMPOS_V05 = ['perfil', 'marco', 'fichas', 'coleccion', 'equipo', 'xp', 'partidas', 'victorias', 'racha', 'mejorRacha', 'barajas', 'baraja', 'rol'];
+// Administradores: rol guardado o correo listado en ADMIN_EMAILS (separados por comas).
+// Por defecto, solo admin@balatro.com.
+userSchema.methods.esAdmin = function () {
+  const lista = String(process.env.ADMIN_EMAILS || 'admin@balatro.com').toLowerCase().split(',').map((e) => e.trim()).filter(Boolean);
+  return this.rol === 'admin' || lista.includes(this.email);
+};
+
 userSchema.statics.cargar = async function (id) {
   const u = await this.findById(id);
   if (!u) return null;

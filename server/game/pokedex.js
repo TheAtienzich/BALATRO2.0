@@ -16,6 +16,12 @@ const RESPALDO = {
   lucario: ['Lucario', 'Lucha', 140, 448],
   rayquaza: ['Rayquaza', 'Dragón', 210, 384, true],
   mewtwo: ['Mewtwo', 'Psíquico', 212, 150, true],
+  dratini: ['Dratini', 'Dragón', 82, 147],
+  dragonair: ['Dragonair', 'Dragón', 122, 148],
+  dragonite: ['Dragonite', 'Dragón', 182, 149],
+  articuno: ['Articuno', 'Hielo', 180, 144, true],
+  zapdos: ['Zapdos', 'Eléctrico', 180, 145, true],
+  moltres: ['Moltres', 'Fuego', 180, 146, true],
 };
 
 const cache = new Map(Object.entries(RESPALDO));

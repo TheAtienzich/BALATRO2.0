@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-<main class="shop-layout">
+<main class="shop-layout" data-tienda="barajas">
     <!-- Barra superior -->
     <header class="shop-topbar">
         <div>
@@ -36,35 +36,12 @@
         <a href="tienda_divisas.html" class="nav-tab">💰 Comprar Divisas</a>
     </nav>
 
-    <!-- Botón plantilla admin -->
     <div class="admin-action-bar">
         <a href="#admin-deck-modal" class="btn btn-outline" style="width: auto; border-color: var(--accent-yellow); color: var(--accent-yellow);">
-            + Añadir Baraja (Admin Template)
+            + Añadir baraja (Admin)
         </a>
     </div>
-
-    <!-- Catálogo de Barajas -->
-    <section class="shop-grid">
-        <!-- Baraja Roja: Ya está en el armario -> Añadimos clase 'comprado' -->
-        <article class="item-card comprado">
-            <span class="item-badge">✓ En propiedad</span>
-            <div class="deck-card-preview default-red"></div>
-            <h3 class="item-name">Baraja roja</h3>
-            <p class="lobby-message" style="margin-bottom: 10px; font-size: 0.75rem;">El reverso tradicional rojo de la casa.</p>
-            <span class="item-price" style="color: #10b981;">OBTENIDA</span>
-            <button class="btn btn-comprado" style="font-size: 0.8rem;" disabled>Ya en el Armario</button>
-        </article>
-
-        <!-- Baraja Azul: Sigue disponible para comprar -->
-        <article class="item-card">
-            <span class="item-badge">Especial</span>
-            <div class="deck-card-preview default-blue"></div>
-            <h3 class="item-name">Baraja azul</h3>
-            <p class="lobby-message" style="margin-bottom: 10px; font-size: 0.75rem;">Reverso de cartas azul cobalto clásico.</p>
-            <span class="item-price">🪙 250 Divisas</span>
-            <button class="btn btn-primary" style="font-size: 0.8rem;">Comprar</button>
-        </article>
-    </section>
+    <section class="shop-grid" id="sec-barajas"><p class="lobby-message">Cargando…</p></section>
 </main>
 
 <!-- TEMPLATE MODAL: AÑADIR BARAJA (ADMIN) -->
@@ -75,28 +52,28 @@
         <h2 class="card-title" style="font-size: 1.5rem;">NUEVA BARAJA</h2>
         <div class="divider-line"></div>
 
-        <form action="#" method="post" enctype="multipart/form-data">
+        <form id="form-admin" data-tipos="baraja">
+            <input type="hidden" name="tipo" value="baraja">
             <div class="form-group">
-                <label>Nombre de la Baraja</label>
-                <input type="text" class="form-control" placeholder="Ej: Baraja Esmeralda Neón" required>
+                <label>Nombre de la baraja</label>
+                <input name="nombre" class="form-control" maxlength="40" placeholder="Ej: Baraja Esmeralda Neón" required>
             </div>
-
             <div class="form-group">
-                <label>Imagen del Reverso (Textura de carta)</label>
-                <input type="file" id="deck-img" accept="image/*" class="form-control" required>
-                <div class="input-hint">Resolución recomendada: 750x1050 px (PNG/WebP)</div>
+                <label>Descripción</label>
+                <input name="descripcion" class="form-control" maxlength="120">
             </div>
-
+            <div class="form-group" style="display:flex;gap:10px">
+                <label style="flex:1">Color del reverso<input name="color" type="color" value="#10b981" class="form-control" style="height:42px"></label>
+                <label style="flex:1">Precio (fichas)<input name="precio" type="number" min="0" step="50" class="form-control" required></label>
+            </div>
             <div class="form-group">
-                <label>Precio en Divisas</label>
-                <input type="number" min="0" step="50" class="form-control" placeholder="500" required>
+                <label>Etiqueta (opcional)</label>
+                <input name="etiqueta" class="form-control" maxlength="24">
             </div>
-
-            <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">
-                Publicar Baraja en la Tienda
-            </button>
+            <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">Publicar baraja</button>
         </form>
     </div>
 </div>
+<script src="../js/tiendas.js"></script>
 </body>
 </html>

@@ -4,16 +4,6 @@
 // Pokémon con los que empieza toda cuenta (propuesta: los 5 gratuitos).
 const GRATIS = ['pikachu', 'bulbasaur', 'charmander', 'squirtle', 'meowth'];
 
-// Pokémon a la venta en la tienda de la plataforma (precio en fichas).
-const CATALOGO = [
-  { id: 'eevee', precio: 400 },
-  { id: 'snorlax', precio: 700 },
-  { id: 'gengar', precio: 850 },
-  { id: 'lucario', precio: 900 },
-  { id: 'rayquaza', precio: 1500 },
-  { id: 'mewtwo', precio: 1500 },
-];
-
 const FICHAS_INICIALES = 1000;
 const XP_POR_NIVEL = 200;
 
@@ -36,6 +26,6 @@ const marcoDesbloqueado = (id, xp) => MARCOS.some((m) => m.id === id && m.nivel 
 const marco = (id) => MARCOS.find((m) => m.id === id) || MARCOS[0];
 
 module.exports = {
-  GRATIS, CATALOGO, FICHAS_INICIALES, XP_POR_NIVEL, XP_VICTORIA, XP_DERROTA, XP_POR_KO, FICHAS_VICTORIA,
+  GRATIS, FICHAS_INICIALES, XP_POR_NIVEL, XP_VICTORIA, XP_DERROTA, XP_POR_KO, FICHAS_VICTORIA,
   MARCOS, nivel, marcoDesbloqueado, marco,
 };

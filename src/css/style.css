@@ -1705,3 +1705,14 @@ body.theme-light .hub-footer span {
 .btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
 /* Las plantillas de administrador aún no hacen nada: ocultas a los jugadores */
 .admin-action-bar{display:none}
+/* ===== Tiendas ===== */
+body.es-admin .admin-action-bar{display:flex}
+.es-admin-solo{display:none}body.es-admin .es-admin-solo{display:block}
+.tienda-seccion{font-size:1.2rem;margin:1.6rem 0 .8rem;color:var(--title-color,inherit)}
+.tienda-buscar{margin-bottom:1rem;max-width:420px}
+.precio-antes{opacity:.6;font-weight:400}
+.item-card.en-oferta{border-color:var(--accent-yellow)}
+.pack-imgs{display:flex;justify-content:center;gap:2px;margin:12px 0}
+.pack-imgs img{width:64px;height:64px;image-rendering:pixelated}
+.pack-imgs img.ya{opacity:.35}
+.btn-retirar{font-size:.7rem;margin-top:6px;padding:6px}

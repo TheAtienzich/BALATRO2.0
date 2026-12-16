@@ -1,85 +1,35 @@
-// Guarda la baraja equipada en localStorage y actualiza su estado en armario_barajas.html.
-
+// Armario de barajas: tus barajas (del servidor) y cuál está equipada.
+// La equipada también se copia en localStorage ('balatro-baraja-equipada').
 (function () {
-  var STORAGE_KEY = 'balatro-baraja-equipada';
-  var BARAJA_DEFECTO = 'roja';
+  var grid = document.getElementById('armario-barajas');
+  var ROJA = { baraja: 'roja', nombre: 'Baraja roja', color: '#c8272d', descripcion: 'Reverso clásico · 52 cartas' };
+  var esc = function (t) { return String(t || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
-  function leerBaraja() {
-    return localStorage.getItem(STORAGE_KEY) || BARAJA_DEFECTO;
-  }
-
-  function guardarBaraja(nombre) {
-    localStorage.setItem(STORAGE_KEY, nombre);
-  }
-
-  function obtenerIdentificador(tarjeta, indice) {
-    if (tarjeta.dataset.baraja) {
-      return tarjeta.dataset.baraja;
-    }
-    var titulo = tarjeta.querySelector('.item-name');
-    if (titulo) {
-      return titulo.textContent.trim().toLowerCase().replace(/^baraja\s+/, '');
-    }
-    return 'baraja-' + indice;
-  }
-
-  function pintarTarjetas(tarjetas, activa) {
-    tarjetas.forEach(function (item) {
-      var esActiva = item.idBaraja === activa;
-      var badge = item.el.querySelector('.item-badge');
-      var boton = item.el.querySelector('button');
-
-      item.el.style.borderColor = esActiva ? 'var(--accent-yellow)' : '';
-
-      if (badge) {
-        badge.textContent = esActiva ? '✓ Equipada' : 'En tu colección';
-        badge.style.color = esActiva ? '#10b981' : '';
-      }
-
-      if (boton) {
-        boton.textContent = esActiva ? 'En uso' : 'Equipar';
-        boton.disabled = esActiva;
-      }
-    });
-  }
-
-  function iniciar() {
-    var contenedor = document.querySelector('.shop-grid');
-    if (!contenedor) return;
-
-    var tarjetas = Array.from(contenedor.querySelectorAll('.item-card')).map(function (el, idx) {
-      return {
-        el: el,
-        idBaraja: obtenerIdentificador(el, idx)
-      };
-    });
-
-    if (!tarjetas.length) return;
-
-    function equipar(nombre) {
-      guardarBaraja(nombre);
-      pintarTarjetas(tarjetas, nombre);
-    }
-
-    tarjetas.forEach(function (item) {
-      item.el.addEventListener('click', function () {
-        var boton = item.el.querySelector('button');
-        if (boton && boton.disabled) return;
-        equipar(item.idBaraja);
+  function pintar(u, info) {
+    try { localStorage.setItem('balatro-baraja-equipada', u.baraja); } catch (e) {}
+    grid.innerHTML = '';
+    u.barajas.forEach(function (id) {
+      var b = info[id] || { baraja: id, nombre: 'Baraja ' + id, color: '#555' };
+      var en = u.baraja === id;
+      var el = document.createElement('article');
+      el.className = 'item-card';
+      if (en) el.style.borderColor = 'var(--accent-yellow)';
+      el.innerHTML =
+        '<span class="item-badge"' + (en ? ' style="color:#10b981"' : '') + '>' + (en ? '✓ Equipada' : 'En tu colección') + '</span>' +
+        '<div class="deck-card-preview" style="margin:15px 0;background:' + esc(b.color) + '"></div>' +
+        '<h3 class="item-name">' + esc(b.nombre) + '</h3>' +
+        '<p class="lobby-message" style="margin-bottom:10px;font-size:.75rem">' + esc(b.descripcion || 'Reverso · 52 cartas') + '</p>' +
+        '<button class="btn btn-secondary" style="font-size:.8rem"' + (en ? ' disabled' : '') + '>' + (en ? 'En uso' : 'Equipar') + '</button>';
+      if (!en) el.querySelector('button').addEventListener('click', async function () {
+        try { pintar(await Cuenta.api('PUT', '/yo/baraja', { baraja: id }), info); } catch (e) { alert(e.message); }
       });
+      grid.appendChild(el);
     });
-
-    pintarTarjetas(tarjetas, leerBaraja());
-
-    window.BalatroArmarioBarajas = {
-      equipada: leerBaraja,
-      equipar: equipar
-    };
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', iniciar);
-  } else {
-    iniciar();
-  }
+  Promise.all([Cuenta.yo(), Cuenta.api('GET', '/tienda?tipo=baraja&todos=1')]).then(function (r) {
+    var info = { roja: ROJA };
+    r[1].articulos.forEach(function (a) { info[a.baraja] = a; });
+    pintar(r[0], info);
+  }).catch(function (e) { grid.innerHTML = '<p class="lobby-message">No se pudieron cargar tus barajas: ' + esc(e.message) + '</p>'; });
 })();

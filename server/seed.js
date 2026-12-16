@@ -18,6 +18,7 @@ async function main() {
       name: TEST_USER.name,
       email: TEST_USER.email,
       passwordHash: await bcrypt.hash(TEST_USER.password, 10),
+      rol: 'admin',
     });
     console.log('Usuario de prueba creado');
   }
