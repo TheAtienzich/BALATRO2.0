@@ -28,7 +28,7 @@
   }
 
   function imagenHTML(a) {
-    if (a.tipo === 'baraja') return '<div class="deck-card-preview" style="background:' + esc(a.color) + '"></div>';
+    if (a.tipo === 'baraja') return '<div class="deck-card-preview" data-rev="' + esc(a.baraja) + '" style="background:' + esc(a.color) + '"></div>';
     if (a.tipo === 'divisas') return '<div style="font-size:3rem;margin:15px 0">' + (a.fichas >= 5000 ? '💎' : a.fichas >= 1500 ? '💰' : '🪙') + '</div>';
     if (a.tipo === 'pack') return '<div class="pack-imgs">' + a.pokemon.map(function (p) { return '<img src="' + sprite(p.pokeapiId) + '" alt="' + esc(p.nombre) + '" title="' + esc(p.nombre) + (p.tuyo ? ' (ya lo tienes)' : '') + '"' + (p.tuyo ? ' class="ya"' : '') + '>'; }).join('') + '</div>';
     var p = a.pokemon[0];
@@ -108,7 +108,7 @@
       document.body.classList.toggle('es-admin', D.admin);
       if (TIENDA === 'pokemon') pintarPokemon();
       if (TIENDA === 'barajas') {
-        var roja = { tipo: 'baraja', nombre: 'Baraja roja', descripcion: 'El reverso tradicional rojo de la casa.', color: '#c8272d', tuyo: true, precio: 0 };
+        var roja = { tipo: 'baraja', baraja: 'roja', nombre: 'Baraja roja', descripcion: 'El reverso tradicional rojo de la casa.', color: '#c8272d', tuyo: true, precio: 0 };
         pintar($('sec-barajas'), [roja].concat(D.articulos), '');
       }
       if (TIENDA === 'divisas') pintar($('sec-divisas'), D.articulos, 'No hay paquetes a la venta.');

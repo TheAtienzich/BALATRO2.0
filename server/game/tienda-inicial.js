@@ -13,6 +13,16 @@ module.exports = [
   // Barajas
   { tipo: 'baraja', nombre: 'Baraja azul', descripcion: 'Reverso de cartas azul cobalto clásico.', baraja: 'azul', color: '#2563eb', precio: 250 },
   { tipo: 'baraja', nombre: 'Baraja dorada', descripcion: 'Reverso dorado para los grandes apostadores.', baraja: 'dorada', color: '#d4a017', precio: 600, etiqueta: 'Especial' },
+  // Barajas estilo Pokémon (el dibujo está en src/css/reversos.css)
+  { tipo: 'baraja', nombre: 'Baraja Poké Ball', descripcion: 'Reverso con la Poké Ball clásica.', baraja: 'pokeball', color: '#e3350d', precio: 450, etiqueta: 'Pokémon' },
+  { tipo: 'baraja', nombre: 'Baraja Superball', descripcion: 'Reverso con la Superball azul.', baraja: 'superball', color: '#2a6fdb', precio: 500, etiqueta: 'Pokémon' },
+  { tipo: 'baraja', nombre: 'Baraja Ultra Ball', descripcion: 'Reverso con la Ultra Ball negra y dorada.', baraja: 'ultraball', color: '#262626', precio: 550, etiqueta: 'Pokémon' },
+  { tipo: 'baraja', nombre: 'Energía Fuego', descripcion: 'Reverso de energía de tipo Fuego.', baraja: 'energia-fuego', color: '#e8541c', precio: 400, etiqueta: 'Energía' },
+  { tipo: 'baraja', nombre: 'Energía Agua', descripcion: 'Reverso de energía de tipo Agua.', baraja: 'energia-agua', color: '#2a8bd8', precio: 400, etiqueta: 'Energía' },
+  { tipo: 'baraja', nombre: 'Energía Planta', descripcion: 'Reverso de energía de tipo Planta.', baraja: 'energia-planta', color: '#3fa34d', precio: 400, etiqueta: 'Energía' },
+  { tipo: 'baraja', nombre: 'Energía Eléctrica', descripcion: 'Reverso de energía de tipo Eléctrico.', baraja: 'energia-electrica', color: '#e8b90f', precio: 400, etiqueta: 'Energía' },
+  { tipo: 'baraja', nombre: 'Energía Psíquica', descripcion: 'Reverso de energía de tipo Psíquico.', baraja: 'energia-psiquica', color: '#9b4fc4', precio: 400, etiqueta: 'Energía' },
+  { tipo: 'baraja', nombre: 'Energía Lucha', descripcion: 'Reverso de energía de tipo Lucha.', baraja: 'energia-lucha', color: '#b5562b', precio: 400, etiqueta: 'Energía' },
   // Paquetes de monedas (precio en euros)
   { tipo: 'divisas', nombre: '500 fichas', descripcion: 'Ideal para empezar.', fichas: 500, precio: 2.99, etiqueta: 'Básico' },
   { tipo: 'divisas', nombre: '1.650 fichas', descripcion: '+150 fichas de bonificación incluidas.', fichas: 1650, precio: 7.99, etiqueta: 'Más popular' },

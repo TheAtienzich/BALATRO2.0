@@ -172,6 +172,12 @@ $('#sell').addEventListener('click',e=>{
 let equipo=[],nombresEquipo=[];
 $('#sNombre').textContent=Sesion.nombre;
 Cuenta.yo().then(u=>$('#sNombre').textContent=u.nombre).catch(()=>{});
+// Reverso del mazo con la baraja equipada (el dibujo viene de reversos.css o del color del artículo)
+Cuenta.yo().then(async u=>{
+ if(!u.baraja||u.baraja==='roja')return;
+ const d=$('#deckN');d.dataset.rev=u.baraja;
+ try{const a=(await Cuenta.api('GET','/tienda?tipo=baraja&todos=1')).articulos.find(x=>x.baraja===u.baraja);if(a&&a.color)d.style.background=a.color}catch(e){}
+}).catch(()=>{});
 const vista=v=>['salaEntrar','salaBuscando','salaDentro'].forEach(id=>$('#'+id).hidden=id!==v);
 function pintarEquipo(r){
  equipo=r.eq;nombresEquipo=r.nombres||[];

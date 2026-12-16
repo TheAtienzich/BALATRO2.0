@@ -103,10 +103,17 @@ router.put('/yo/baraja', async (req, res) => {
 
 /* ---------- Tiendas ---------- */
 
-// La primera vez se rellena con los artículos de ejemplo.
+// Añade los artículos de ejemplo que aún no existan (por tipo y nombre), así las
+// novedades llegan también a bases de datos ya sembradas. Los retirados no vuelven.
 let sembrado = null;
 function sembrar() {
-  if (!sembrado) sembrado = Articulo.countDocuments().then((n) => (n ? null : Articulo.insertMany(INICIAL)));
+  if (!sembrado) {
+    sembrado = Articulo.find({}, 'tipo nombre').lean().then((hay) => {
+      const k = new Set(hay.map((a) => a.tipo + '|' + a.nombre));
+      const faltan = INICIAL.filter((a) => !k.has(a.tipo + '|' + a.nombre));
+      return faltan.length ? Articulo.insertMany(faltan) : null;
+    }).catch((e) => { sembrado = null; throw e; });
+  }
   return sembrado;
 }
 

@@ -16,7 +16,7 @@
       if (en) el.style.borderColor = 'var(--accent-yellow)';
       el.innerHTML =
         '<span class="item-badge"' + (en ? ' style="color:#10b981"' : '') + '>' + (en ? '✓ Equipada' : 'En tu colección') + '</span>' +
-        '<div class="deck-card-preview" style="margin:15px 0;background:' + esc(b.color) + '"></div>' +
+        '<div class="deck-card-preview" data-rev="' + esc(id) + '" style="margin:15px 0;background:' + esc(b.color) + '"></div>' +
         '<h3 class="item-name">' + esc(b.nombre) + '</h3>' +
         '<p class="lobby-message" style="margin-bottom:10px;font-size:.75rem">' + esc(b.descripcion || 'Reverso · 52 cartas') + '</p>' +
         '<button class="btn btn-secondary" style="font-size:.8rem"' + (en ? ' disabled' : '') + '>' + (en ? 'En uso' : 'Equipar') + '</button>';
