@@ -35,8 +35,13 @@ userSchema.statics.cargar = async function (id) {
   const u = await this.findById(id);
   if (!u) return null;
   const faltan = CAMPOS_V05.filter((c) => u.$isDefault(c));
-  if (faltan.length) { faltan.forEach((c) => u.markModified(c)); await u.save(); }
-  return u;
+  if (!faltan.length) return u;
+  // Cada campo se escribe solo si sigue sin existir: dos peticiones a la vez no chocan.
+  await Promise.all(faltan.map((c) => {
+    const v = u.get(c);
+    return this.updateOne({ _id: u._id, [c]: { $exists: false } }, { $set: { [c]: v && v.toObject ? v.toObject() : v } });
+  }));
+  return this.findById(id);
 };
 
 module.exports = mongoose.model('User', userSchema);
