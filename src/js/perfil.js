@@ -1,7 +1,5 @@
-// Perfil: avatar, nombre de usuario y biografía.
-// Los datos se guardan en localStorage con la clave 'balatro-perfil'.
-
-var PERFIL_KEY = 'balatro-perfil';
+// Perfil: avatar, nombre, biografía, nivel, racha y marco.
+// Todo se guarda en la cuenta del servidor, así que también se ve en la partida.
 
 // Foto preestablecida (carta de as de picas dibujada en SVG)
 var FOTO_PRESET = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
@@ -18,164 +16,118 @@ var PRESET_SRC = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(FOTO_P
 var MAX_BYTES = 5 * 1024 * 1024;
 var TAMANO_AVATAR = 120;
 
-var fotoImg = document.getElementById('pf-avatar-img');
-var fotoBtn = document.getElementById('pf-btn-foto');
-var fotoInput = document.getElementById('pf-file');
-var nombreInput = document.getElementById('pf-nombre');
-var bio = document.getElementById('pf-bio');
-var contador = document.getElementById('pf-contador');
-var aviso = document.getElementById('pf-aviso');
-var editar = document.getElementById('pf-editar');
+var $id = function (id) { return document.getElementById(id); };
+var fotoImg = $id('pf-avatar-img'), fotoBtn = $id('pf-btn-foto'), fotoInput = $id('pf-file');
+var nombreInput = $id('pf-nombre'), bio = $id('pf-bio'), contador = $id('pf-contador');
+var aviso = $id('pf-aviso'), editar = $id('pf-editar');
 
-// ---------- Almacenamiento ----------
+var guardado = { nombre: '', bio: '' };
 
-function cargarPerfil() {
-    try {
-        return JSON.parse(localStorage.getItem(PERFIL_KEY));
-    } catch (e) {
-        return null;
-    }
+// ---------- Pintar datos de la cuenta ----------
+
+function pintarMarco(u) {
+  var m = u.marcos.find(function (x) { return x.id === u.marco; });
+  var caja = fotoImg.parentElement;
+  caja.classList.toggle('con-marco', !!m && m.id !== 'ninguno');
+  caja.style.setProperty('--marco', m ? m.color : 'transparent');
 }
 
-function guardarPerfil(datos) {
-    try {
-        localStorage.setItem(PERFIL_KEY, JSON.stringify(datos));
-        return true;
-    } catch (e) {
-        // Puede fallar si se supera el límite de localStorage
-        alert('No se pudo guardar el perfil. Prueba con una imagen más pequeña.');
-        return false;
-    }
+function pintar(u) {
+  fotoImg.src = u.foto || PRESET_SRC;
+  nombreInput.value = u.nombre;
+  bio.value = u.bio || '';
+  guardado = { nombre: nombreInput.value, bio: bio.value };
+  actualizarContador(); actualizarAviso();
+
+  $id('pf-nivel').textContent = 'Nivel ' + u.nivel;
+  $id('pf-barra').style.width = (100 * u.xpEnNivel / u.xpPorNivel) + '%';
+  $id('pf-xp').textContent = u.xpEnNivel + ' / ' + u.xpPorNivel + ' XP';
+  $id('pf-racha').textContent = u.racha;
+  $id('pf-mejor').textContent = u.mejorRacha;
+  $id('pf-victorias').textContent = u.victorias;
+  $id('pf-partidas').textContent = u.partidas;
+
+  var caja = $id('pf-marcos');
+  caja.innerHTML = '';
+  u.marcos.forEach(function (m) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pf-marco' + (m.id === u.marco ? ' activo' : '');
+    b.disabled = !m.desbloqueado;
+    b.title = m.desbloqueado ? m.nombre : 'Se desbloquea en el nivel ' + m.nivel;
+    b.innerHTML = Cuenta.avatarHTML(u.foto || PRESET_SRC, m.color, 48) + '<span>' + m.nombre + (m.desbloqueado ? '' : ' · Nv ' + m.nivel) + '</span>';
+    b.addEventListener('click', function () { cambiarMarco(m.id); });
+    caja.appendChild(b);
+  });
+  pintarMarco(u);
+}
+
+async function cambiarMarco(id) {
+  try { pintar(await Cuenta.api('PUT', '/yo/marco', { marco: id })); } catch (e) { alert(e.message); }
 }
 
 // ---------- Foto ----------
 
 // Reduce la imagen a 120x120 y la devuelve en base64 (JPEG, para ocupar poco)
 function comprimirImagen(src, callback) {
-    var img = new Image();
-    img.onload = function () {
-        var canvas = document.createElement('canvas');
-        canvas.width = TAMANO_AVATAR;
-        canvas.height = TAMANO_AVATAR;
-        var ctx = canvas.getContext('2d');
-
-        // Recorte centrado en cuadrado
-        var lado = Math.min(img.width, img.height);
-        var sx = (img.width - lado) / 2;
-        var sy = (img.height - lado) / 2;
-        ctx.drawImage(img, sx, sy, lado, lado, 0, 0, TAMANO_AVATAR, TAMANO_AVATAR);
-
-        callback(canvas.toDataURL('image/jpeg', 0.85));
-    };
-    img.src = src;
+  var img = new Image();
+  img.onload = function () {
+    var canvas = document.createElement('canvas');
+    canvas.width = TAMANO_AVATAR; canvas.height = TAMANO_AVATAR;
+    var ctx = canvas.getContext('2d');
+    var lado = Math.min(img.width, img.height);
+    ctx.drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, TAMANO_AVATAR, TAMANO_AVATAR);
+    callback(canvas.toDataURL('image/jpeg', 0.85));
+  };
+  img.src = src;
 }
 
-// Foto inicial: la guardada o la preestablecida
-var perfilGuardado = cargarPerfil() || {};
-fotoImg.src = perfilGuardado.foto || PRESET_SRC;
-
-fotoBtn.addEventListener('click', function () {
-    fotoInput.click();
-});
+fotoBtn.addEventListener('click', function () { fotoInput.click(); });
 
 fotoInput.addEventListener('change', function () {
-    var archivo = fotoInput.files[0];
-    if (!archivo) return;
-
-    if (archivo.type !== 'image/jpeg' && archivo.type !== 'image/png') {
-        alert('Solo se permiten imágenes JPG o PNG.');
-        fotoInput.value = '';
-        return;
-    }
-    if (archivo.size > MAX_BYTES) {
-        alert('La imagen supera el máximo de 5 MB.');
-        fotoInput.value = '';
-        return;
-    }
-
-    var lector = new FileReader();
-    lector.onload = function (e) {
-
-        comprimirImagen(e.target.result, function (miniatura) {
-            fotoImg.src = miniatura;
-            perfilGuardado.foto = miniatura;
-            // Guarda la foto de inmediato, junto con los textos ya guardados
-            guardarPerfil({
-                nombre: guardado.nombre,
-                bio: guardado.bio,
-                foto: miniatura
-            });
-        });
-
-
-    };
-
-
-    lector.readAsDataURL(archivo);
-
-    fotoInput.value = '';
+  var archivo = fotoInput.files[0];
+  fotoInput.value = '';
+  if (!archivo) return;
+  if (archivo.type !== 'image/jpeg' && archivo.type !== 'image/png') return alert('Solo se permiten imágenes JPG o PNG.');
+  if (archivo.size > MAX_BYTES) return alert('La imagen supera el máximo de 5 MB.');
+  var lector = new FileReader();
+  lector.onload = function (e) {
+    comprimirImagen(e.target.result, async function (miniatura) {
+      try { pintar(await Cuenta.api('PUT', '/yo/perfil', { foto: miniatura })); }
+      catch (err) { alert(err.message); }
+    });
+  };
+  lector.readAsDataURL(archivo);
 });
 
-// Nombre
+// ---------- Nombre y biografía ----------
 
-// Carga de datos guardados (o valores por defecto del HTML)
-if (perfilGuardado.nombre !== undefined) nombreInput.value = perfilGuardado.nombre;
-if (perfilGuardado.bio !== undefined) bio.value = perfilGuardado.bio;
-
-// Estado guardado actual, para detectar cambios y para Cancelar
-var guardado = { nombre: nombreInput.value, bio: bio.value };
-
-function actualizarContador() {
-    contador.textContent = bio.value.length + ' / ' + bio.maxLength;
-}
-
-function hayCambios() {
-    return nombreInput.value !== guardado.nombre || bio.value !== guardado.bio;
-}
-
-function actualizarAviso() {
-    aviso.hidden = !hayCambios();
-}
+function actualizarContador() { contador.textContent = bio.value.length + ' / ' + bio.maxLength; }
+function hayCambios() { return nombreInput.value !== guardado.nombre || bio.value !== guardado.bio; }
+function actualizarAviso() { aviso.hidden = !hayCambios(); }
 
 editar.addEventListener('click', function () {
-    if (nombreInput.hasAttribute('readonly')) {
-        nombreInput.removeAttribute('readonly');
-        nombreInput.focus();
-        editar.textContent = 'Listo';
-    } else {
-        nombreInput.setAttribute('readonly', '');
-        editar.textContent = 'Editar';
-    }
+  if (nombreInput.hasAttribute('readonly')) {
+    nombreInput.removeAttribute('readonly'); nombreInput.focus(); editar.textContent = 'Listo';
+  } else {
+    nombreInput.setAttribute('readonly', ''); editar.textContent = 'Editar';
+  }
 });
-
-bio.addEventListener('input', function () {
-    actualizarContador();
-    actualizarAviso();
-});
-
+bio.addEventListener('input', function () { actualizarContador(); actualizarAviso(); });
 nombreInput.addEventListener('input', actualizarAviso);
 
-document.getElementById('pf-cancelar').addEventListener('click', function () {
-    nombreInput.value = guardado.nombre;
-    bio.value = guardado.bio;
-    nombreInput.setAttribute('readonly', '');
-    editar.textContent = 'Editar';
-    actualizarContador();
-    actualizarAviso();
+$id('pf-cancelar').addEventListener('click', function () {
+  nombreInput.value = guardado.nombre; bio.value = guardado.bio;
+  nombreInput.setAttribute('readonly', ''); editar.textContent = 'Editar';
+  actualizarContador(); actualizarAviso();
 });
 
 // Se llama desde el onsubmit del formulario en perfil.html
-function guardar() {
-    guardado = { nombre: nombreInput.value, bio: bio.value };
-    var ok = guardarPerfil({
-        nombre: guardado.nombre,
-        bio: guardado.bio,
-        foto: perfilGuardado.foto || null
-    });
-    if (!ok) return;
-    nombreInput.setAttribute('readonly', '');
-    editar.textContent = 'Editar';
-    actualizarAviso();
+async function guardar() {
+  try {
+    pintar(await Cuenta.api('PUT', '/yo/perfil', { nombre: nombreInput.value, bio: bio.value }));
+    nombreInput.setAttribute('readonly', ''); editar.textContent = 'Editar';
+  } catch (e) { alert(e.message); }
 }
 
-actualizarContador();
+Cuenta.yo().then(pintar).catch(function (e) { alert('No se pudo cargar tu perfil: ' + e.message); });

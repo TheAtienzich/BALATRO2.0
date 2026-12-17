@@ -31,7 +31,7 @@ Una **ronda** son los 4 turnos, uno por cada jugador. Cuando la baraja se agota,
 Desde la raíz del proyecto:
 
 ```powershell
-npm install express mongoose bcryptjs jsonwebtoken
+npm install
 ```
 
 > `node_modules` no se sube a GitHub, por lo que es necesario instalar las dependencias en cada equipo.
@@ -68,6 +68,26 @@ Servidor en http://localhost:3000
 
 Tras iniciar sesión correctamente, se redirige a `/menu.html`.
 
+### 5. Jugar en multijugador (4 jugadores)
+
+1. Con el servidor arrancado, pulsa **Jugar** en el menú (o abre `http://localhost:3000/src/pages/partida.html`).
+2. Un jugador pulsa **Crear sala** y comparte el código de 4 letras.
+3. Los otros 3 escriben el código y pulsan **Unirse**. Desde otros ordenadores de la misma red se entra con la IP del servidor, por ejemplo `http://192.168.1.20:3000`.
+4. El anfitrión pulsa **Empezar**. Para probar solo, **Rellenar con bots** completa la sala.
+
+- El servidor decide toda la partida (`server/game/partida.js`); el navegador solo envía acciones.
+- Cada turno dura 60 s; si se agota o el jugador se desconecta, el servidor juega por él.
+- Al recargar la página se vuelve a la misma silla.
+- La partida no necesita MongoDB; el login sí.
+
 ---
 
 > **Nota:** para iniciar el servidor : `node server\app.js`.
+
+## Publicar en internet (Render + MongoDB Atlas)
+
+1. **MongoDB Atlas** (base de datos de las cuentas): crea un clúster gratuito M0, un usuario de base de datos y en *Network Access* permite `0.0.0.0/0`. Copia la cadena `mongodb+srv://…` y añade `/balatro` antes del `?`.
+2. **Render**: *New → Blueprint*, elige este repositorio y la rama. Render lee `render.yaml`; en `MONGODB_URI` pega la cadena de Atlas. `JWT_SECRET` se genera solo.
+3. La web queda en `https://balatro2.onrender.com` (o el nombre que asigne Render) y siempre empieza en el login.
+
+> El plan gratuito de Render se duerme tras 15 min sin visitas: la primera carga tarda ~1 min y las partidas en curso se pierden al dormirse.

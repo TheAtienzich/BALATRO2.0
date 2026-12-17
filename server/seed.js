@@ -9,7 +9,7 @@ const TEST_USER = {
 };
 
 async function main() {
-  await mongoose.connect('mongodb://127.0.0.1:27017/balatro');
+  await mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/balatro');
 
   if (await User.exists({ email: TEST_USER.email })) {
     console.log('El usuario de prueba ya existe');
@@ -18,6 +18,7 @@ async function main() {
       name: TEST_USER.name,
       email: TEST_USER.email,
       passwordHash: await bcrypt.hash(TEST_USER.password, 10),
+      rol: 'admin',
     });
     console.log('Usuario de prueba creado');
   }

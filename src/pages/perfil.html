@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <script src="../js/sesion.js"></script>
+    <script src="../js/cuenta.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script src="../js/tema.js"></script>
@@ -54,7 +56,7 @@
         <div class="pf-field">
           <label for="pf-nombre">Nombre de usuario</label>
           <div class="pf-row">
-            <input type="text" id="pf-nombre" class="pf-input" value="AsDePicas" maxlength="20" readonly>
+            <input type="text" id="pf-nombre" class="pf-input" value="" minlength="3" maxlength="16" readonly>
             <button type="button" class="pf-btn-outline" id="pf-editar">Editar</button>
           </div>
         </div>
@@ -62,7 +64,7 @@
         <div class="pf-field">
           <label for="pf-bio">Sobre mí</label>
           <div class="pf-textarea-wrap">
-            <textarea id="pf-bio" class="pf-textarea" maxlength="200">Siempre buscando la próxima gran mano. Mi carta favorita es el as de picas.</textarea>
+            <textarea id="pf-bio" class="pf-textarea" maxlength="200"></textarea>
             <span class="pf-counter" id="pf-contador">0 / 200</span>
           </div>
         </div>
@@ -76,6 +78,23 @@
         </div>
 
       </form>
+    </div>
+
+    <!-- Nivel, racha y marcos -->
+    <div class="pf-progreso">
+      <div class="pf-nivel">
+        <span id="pf-nivel">Nivel 1</span>
+        <div class="pf-barra"><b id="pf-barra" style="width:0"></b></div>
+        <small id="pf-xp">0 / 200 XP</small>
+      </div>
+      <div class="pf-stats">
+        <div><b id="pf-racha">0</b><small>Racha actual 🔥</small></div>
+        <div><b id="pf-mejor">0</b><small>Mejor racha</small></div>
+        <div><b id="pf-victorias">0</b><small>Victorias</small></div>
+        <div><b id="pf-partidas">0</b><small>Partidas</small></div>
+      </div>
+      <label>Marco del avatar <small style="color:var(--text-muted)">(se desbloquea uno nuevo cada 2 niveles)</small></label>
+      <div class="pf-marcos" id="pf-marcos"></div>
     </div>
   </section>
 

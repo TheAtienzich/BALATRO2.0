@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <script src="../js/sesion.js"></script>
+    <script src="../js/cuenta.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script>
@@ -10,6 +12,7 @@
     </script>
     <title>Balatro 2.0 - Armario de Barajas</title>
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/reversos.css">
 </head>
 <body>
 <main class="shop-layout">
@@ -26,31 +29,13 @@
 
     <!-- Pestañas de navegación de armario -->
     <nav class="shop-nav">
-        <a href="armario_barajas.html" class="nav-tab active">🃏 Barajas (2 en colección)</a>
-        <a href="armario_pokemon.html" class="nav-tab">⚡ Pokémon (3 en colección)</a>
+        <a href="armario_barajas.html" class="nav-tab active">🃏 Barajas</a>
+        <a href="armario_pokemon.html" class="nav-tab">⚡ Pokémon</a>
     </nav>
 
     <!-- Catálogo de barajas del usuario -->
-    <section class="shop-grid">
-        <!-- Baraja 1: Equipada -->
-        <article class="item-card" style="border-color: var(--accent-yellow);">
-            <span class="item-badge" style="color: #10b981;">✓ Equipada</span>
-            <div class="deck-card-preview default-red" style="margin: 15px 0;"></div>
-            <h3 class="item-name">Baraja roja</h3>
-            <p class="lobby-message" style="margin-bottom: 10px; font-size: 0.75rem;">Reverso clásico · 52 cartas</p>
-            <button class="btn btn-secondary" style="font-size: 0.8rem;" disabled>En uso</button>
-        </article>
-
-        <!-- Baraja 2 -->
-        <article class="item-card">
-            <span class="item-badge">En tu colección</span>
-            <div class="deck-card-preview default-blue" style="margin: 15px 0;"></div>
-            <h3 class="item-name">Baraja azul</h3>
-            <p class="lobby-message" style="margin-bottom: 10px; font-size: 0.75rem;">Reverso clásico · 52 cartas</p>
-            <button class="btn btn-secondary" style="font-size: 0.8rem;">Equipar</button>
-        </article>
-
-    </section>
+    <section class="shop-grid" id="armario-barajas"><p class="lobby-message">Cargando tus barajas…</p></section>
+    <p class="lobby-message" style="text-align:center;margin-top:1rem">Consigue más en la <a href="tienda_barajas.html" class="link-yellow">tienda de barajas</a>.</p>
 </main>
 <script src="../js/armario_barajas.js" defer></script>
 </body>

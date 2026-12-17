@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <script src="../js/sesion.js"></script>
+    <script src="../js/cuenta.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script>
@@ -12,7 +14,7 @@
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-<main class="shop-layout">
+<main class="shop-layout" data-tienda="pokemon">
     <header class="shop-topbar">
         <div>
             <span class="card-subtitle">EDICIÓN ESPECIAL</span>
@@ -20,7 +22,7 @@
         </div>
         <div style="display: flex; gap: 10px; align-items: center;">
             <div class="currency-display">
-                🪙 <span id="user-fichas">1,450</span> Divisas
+                🪙 <span id="user-fichas">…</span> Divisas
             </div>
             <a href="tienda.html" class="btn btn-outline" style="width: auto;">Volver</a>
         </div>
@@ -28,137 +30,70 @@
 
     <nav class="shop-nav">
         <a href="tienda_barajas.html" class="nav-tab">🃏 Barajas</a>
-        <a href="tienda_pokemon.html" class="nav-tab active">⚡ Pokémon (PokéAPI)</a>
+        <a href="tienda_pokemon.html" class="nav-tab active">⚡ Pokémon</a>
         <a href="tienda_divisas.html" class="nav-tab">💰 Comprar Divisas</a>
     </nav>
 
-    <!-- Botón Template Admin -->
+    <!-- Solo lo ve el administrador -->
     <div class="admin-action-bar">
         <a href="#admin-poke-modal" class="btn btn-outline" style="width: auto; border-color: var(--accent-yellow); color: var(--accent-yellow);">
-            + Poner Pokémon a la Venta (Admin Template)
+            + Poner Pokémon o pack a la venta (Admin)
         </a>
     </div>
 
-    <!-- Catálogo de Pokémon a la venta -->
-    <section class="shop-grid" id="pokemon-catalog">
-        <!-- Carta Pikachu: Ya está en el armario -> Clase 'comprado' -->
-        <article class="item-card comprado">
-            <span class="item-badge" style="color: #10b981;">✓ En propiedad</span>
-            <div class="pokemon-img-box">
-                <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="Pikachu">
-            </div>
-            <h3 class="item-name">Pikachu</h3>
-            <span class="item-price" style="color: #10b981;">OBTENIDA</span>
-            <button class="btn btn-comprado" style="font-size: 0.8rem;" disabled>Ya en el Armario</button>
-        </article>
+    <h2 class="tienda-seccion">🔥 Ofertas</h2>
+    <section class="shop-grid" id="sec-ofertas"><p class="lobby-message">Cargando…</p></section>
 
-        <!-- Carta Gengar -->
-        <article class="item-card">
-            <span class="item-badge">#094 • Fantasma</span>
-            <div class="pokemon-img-box">
-                <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png" alt="Gengar">
-            </div>
-            <h3 class="item-name">Gengar</h3>
-            <span class="item-price">🪙 850 Divisas</span>
-            <button class="btn btn-primary" style="font-size: 0.8rem;">Comprar Carta</button>
-        </article>
+    <h2 class="tienda-seccion">📦 Packs</h2>
+    <section class="shop-grid" id="sec-packs"></section>
 
-        <!-- Carta Mewtwo -->
-        <article class="item-card">
-            <span class="item-badge">#150 • Psíquico</span>
-            <div class="pokemon-img-box">
-                <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png" alt="Mewtwo">
-            </div>
-            <h3 class="item-name">Mewtwo</h3>
-            <span class="item-price">🪙 1,500 Divisas</span>
-            <button class="btn btn-primary" style="font-size: 0.8rem;">Comprar Carta</button>
-        </article>
-    </section>
+    <h2 class="tienda-seccion">⚡ Pokémon</h2>
+    <div class="tienda-buscar">
+        <input type="search" id="buscar-pokemon" class="form-control" placeholder="Buscar Pokémon por nombre…" autocomplete="off">
+    </div>
+    <p class="lobby-message" id="buscar-aviso" hidden></p>
+    <section class="shop-grid" id="sec-pokemon"></section>
 </main>
 
-<!-- TEMPLATE MODAL: PUBLICAR POKÉMON (ADMIN CON POKÉAPI) -->
+<!-- ADMIN: PUBLICAR POKÉMON O PACK -->
 <div id="admin-poke-modal" class="modal-overlay">
     <div class="card-container wide" style="position: relative;">
         <a href="#" class="modal-close-btn">&times;</a>
-        <span class="card-subtitle red">ADMINISTRADOR POKÉAPI</span>
-        <h2 class="card-title" style="font-size: 1.5rem;">HABILITAR POKÉMON</h2>
+        <span class="card-subtitle red">ADMINISTRADOR</span>
+        <h2 class="card-title" style="font-size: 1.5rem;">PONER A LA VENTA</h2>
         <div class="divider-line"></div>
-
-        <form onsubmit="event.preventDefault(); agregarPokemonDesdeAPI();">
+        <form id="form-admin" data-tipos="pokemon,pack">
             <div class="form-group">
-                <label>Buscar en PokéAPI (Nombre o ID)</label>
-                <div style="display: flex; gap: 8px;">
-                    <input type="text" id="poke-search-input" class="form-control" placeholder="Ej: charizard, lucario, 6..." required>
-                    <button type="button" class="btn btn-outline" style="width: auto;" onclick="buscarEnPokeAPI()">Buscar</button>
-                </div>
+                <label>Tipo</label>
+                <select name="tipo" class="form-control">
+                    <option value="pokemon">Pokémon suelto</option>
+                    <option value="pack">Pack (p. ej. 3 evoluciones o legendarios)</option>
+                </select>
             </div>
-
-            <div id="poke-preview" style="display: none; margin: 10px 0; padding: 10px; background: var(--input-bg); border-radius: 8px;">
-                <img id="poke-preview-img" src="" style="width: 80px; height: 80px; object-fit: contain;">
-                <p id="poke-preview-name" style="font-weight: bold; text-transform: capitalize;"></p>
-            </div>
-
             <div class="form-group">
-                <label>Precio de Venta en Divisas</label>
-                <input type="number" id="poke-price" min="50" step="50" class="form-control" placeholder="750" required>
+                <label>Pokémon (nombre en la PokéAPI; en un pack, separados por comas)</label>
+                <input name="pokemon" class="form-control" placeholder="charizard   ·   bulbasaur, ivysaur, venusaur" required>
             </div>
-
-            <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">
-                Poner a la Venta
-            </button>
+            <div class="form-group">
+                <label>Nombre en la tienda (opcional)</label>
+                <input name="nombre" class="form-control" maxlength="40" placeholder="Línea evolutiva de Bulbasaur">
+            </div>
+            <div class="form-group">
+                <label>Descripción (opcional)</label>
+                <input name="descripcion" class="form-control" maxlength="120">
+            </div>
+            <div class="form-group" style="display:flex;gap:10px">
+                <label style="flex:1">Precio (fichas)<input name="precio" type="number" min="0" step="1" class="form-control" required></label>
+                <label style="flex:1">Precio anterior (si es oferta)<input name="precioAntes" type="number" min="0" step="1" class="form-control"></label>
+            </div>
+            <div class="form-group">
+                <label>Etiqueta (opcional)</label>
+                <input name="etiqueta" class="form-control" maxlength="24" placeholder="Evoluciones, Legendarios, Oferta…">
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">Publicar</button>
         </form>
     </div>
 </div>
-
-<script>
-    let pokemonSeleccionado = null;
-
-    async function buscarEnPokeAPI() {
-      const query = document.getElementById('poke-search-input').value.toLowerCase().trim();
-      if (!query) return;
-
-      try {
-        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${query}`);
-        if (!res.ok) throw new Error("No encontrado");
-        const data = await res.json();
-
-        pokemonSeleccionado = {
-          name: data.name,
-          id: data.id,
-          image: data.sprites.other['official-artwork'].front_default || data.sprites.front_default,
-          type: data.types[0].type.name
-        };
-
-        document.getElementById('poke-preview-img').src = pokemonSeleccionado.image;
-        document.getElementById('poke-preview-name').innerText = `#${data.id} ${data.name} (${pokemonSeleccionado.type})`;
-        document.getElementById('poke-preview').style.display = 'block';
-      } catch (err) {
-        alert("Pokémon no encontrado en PokéAPI.");
-      }
-    }
-
-    function agregarPokemonDesdeAPI() {
-      if (!pokemonSeleccionado) {
-        alert("Primero busca y selecciona un Pokémon con el botón 'Buscar'.");
-        return;
-      }
-      const price = document.getElementById('poke-price').value;
-
-      const card = document.createElement('article');
-      card.className = 'item-card';
-      card.innerHTML = `
-          <span class="item-badge">#${pokemonSeleccionado.id} • ${pokemonSeleccionado.type}</span>
-          <div class="pokemon-img-box">
-            <img src="${pokemonSeleccionado.image}" alt="${pokemonSeleccionado.name}">
-          </div>
-          <h3 class="item-name">${pokemonSeleccionado.name}</h3>
-          <span class="item-price">🪙 ${price} Divisas</span>
-          <button class="btn btn-primary" style="font-size: 0.8rem;">Comprar Carta</button>
-        `;
-
-      document.getElementById('pokemon-catalog').appendChild(card);
-      window.location.hash = '#';
-    }
-</script>
+<script src="../js/tiendas.js"></script>
 </body>
 </html>
